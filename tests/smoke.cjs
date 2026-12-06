@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const m=JSON.parse(fs.readFileSync('hacs.json','utf8'));
+assert.equal(m.filename,'semper-sentinel.js');
+const registry=new Map();
+const window={};
+class HTMLElement{attachShadow(){this.shadowRoot={};}}
+const context={window,HTMLElement,customElements:{get:k=>registry.get(k),define:(k,v)=>registry.set(k,v)}};
+vm.runInNewContext(fs.readFileSync(m.filename,'utf8'),context);
+assert.equal(window.customCards[0].type,'semper-sentinel');
+const Card=registry.get('semper-sentinel');assert.ok(Card);
+assert.equal(Card.getStubConfig().settings_id,'default');
+const card=new Card();
+card._hass={states:{'camera.front':{attributes:{friendly_name:'Front'}},'camera.back':{attributes:{friendly_name:'Back'}},'light.x':{}}};
+assert.deepEqual(Array.from(card._cameras()),['camera.back','camera.front']);
+assert.deepEqual(Array.from(card._shown()),['camera.back','camera.front']);
+card.p.items['camera.front']={enabled:false};assert.deepEqual(Array.from(card._shown()),['camera.back']);
+card.p.items['camera.back']={favorite:true,interval:15};card.p.filter='favorites';assert.deepEqual(Array.from(card._shown()),['camera.back']);assert.equal(card._interval('camera.back'),15);card.p.mode='eco';assert.equal(card._interval('camera.back'),120);
+console.log('Registration, discovery, visibility, favorites, refresh interval checks passed');
