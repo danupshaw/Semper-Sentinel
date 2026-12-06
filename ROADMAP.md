@@ -7,7 +7,7 @@
 ## Before 1.0.0
 
 - Validate Marketplace installation and updates, snapshots and live viewing on real Home Assistant cameras, responsive profiles, accessibility, and performance.
-- Evaluate a dedicated dashboard/sidebar installation flow without requiring handwritten YAML; current standalone dashboard plugin remains supported.
+- Validate the new dedicated integration/sidebar installation flow introduced in 0.1.2, including migration from the old dashboard plugin.
 - Polish and stabilize for 1.0.0.
 
 ## After 1.0.0

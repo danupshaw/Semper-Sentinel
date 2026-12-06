@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- Convert Dashboard plugin to a config-flow Integration with an automatically registered sidebar panel.
+- Bundle existing camera interface, screen profiles and guide; retain default browser storage key.
+- Add native-helper-aware local camera proxy fallback and versioned static frontend registration.
+- Add integration lifecycle/config-flow checks and migration instructions. No YAML, helpers, entities or dashboard creation needed.
+
 ## 0.1.1
 
 - Add Settings view with independent small, medium and large screen camera visibility overrides, inheritance and bulk controls.

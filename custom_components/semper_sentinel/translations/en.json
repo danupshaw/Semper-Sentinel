@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Semper Sentinel",
+        "description": "Create a local camera viewing sidebar panel. No cameras, recording, or additional entities will be configured."
+      }
+    },
+    "abort": {
+      "already_configured": "Semper Sentinel is already configured."
+    }
+  }
+}

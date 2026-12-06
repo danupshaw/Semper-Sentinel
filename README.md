@@ -1,61 +1,49 @@
 # Semper Sentinel
 
-**Version 0.1.1 · Early release**
+**Version 0.1.2 · Early integration release**
 
-A local, snapshot-first camera dashboard for Home Assistant. No recording, NVR, external service, or additional integration required.
+A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, recording, external service, helpers, or additional entities.
 
-## Install through Marketplace (custom repository)
+## Install through Marketplace
 
-1. Open Marketplace (formerly HACS), open the three-dot menu, and choose **Custom repositories**.
-2. Enter https://github.com/danupshaw/Semper-Sentinel and select **Dashboard** (called Plugin in some versions).
-3. Open Semper Sentinel and download it. If no numbered release is available, select main / latest default branch.
-4. Reload the browser. Open an existing dashboard or create a new one in Settings > Dashboards (enable sidebar visibility if desired).
-5. Enter edit mode, choose **Add card**, search for **Semper Sentinel**, select the card and save. The default card has built-in Overview, Camera Manager, Settings and User Guide tabs. No hand-written YAML is necessary; the card picker may present its default configuration in the code editor.
+1. In Marketplace, open **Custom repositories**.
+2. Add `https://github.com/danupshaw/Semper-Sentinel` as an **Integration**, not a Dashboard.
+3. Download **0.1.2** (or the newest integration release) and restart Home Assistant.
+4. Open **Settings > Devices & Services > Add integration** and search for **Semper Sentinel**. Confirm setup.
+5. Open **Semper Sentinel** in your sidebar. No dashboard or YAML is required.
 
-For a full-width dedicated dashboard, choose a panel view containing only this card. Marketplace installs the card resource, not a new dashboard or sidebar panel. A separate backend integration is not required.
+Requires Home Assistant 2026.11 or newer (same baseline as Battery Buddy). The sidebar panel is administrator-only in this initial release. No server-side camera configuration is changed.
 
-Optional manual configuration:
+## Upgrading from 0.1.0 or 0.1.1 (dashboard plugin)
 
-```yaml
-type: custom:semper-sentinel
-title: Semper Sentinel
-settings_id: default
-```
+This release changes Marketplace category, so a normal update of the old dashboard card is not recommended.
 
-For native dashboard tabs, create panel views using `view: overview`, `view: manager`, `view: settings` and `view: guide`, with `hide_tabs: true` and the same `settings_id`.
+- If previously added as Dashboard, first remove any old Semper Sentinel cards from dashboards you created (do not delete unrelated dashboards).
+- Uninstall the old Dashboard package from Marketplace and remove its custom repository registration if it remains. Remove only its old JavaScript resource if still registered.
+- Add the same repository as **Integration** and follow the installation steps above.
+- Browser-local camera preferences and screen profiles use the same storage key for the same HA user, origin and default settings ID. Do not clear browser site data if you want to retain them. Non-default settings IDs used by older cards are not automatically merged.
 
-## Screen-size settings
-
-Camera Manager establishes the default camera list. Settings allows each camera to independently **Use default**, **Always show** or **Always hide** for each screen profile:
-
-| Profile | Browser viewport width |
-|---|---|
-| Small / phone | Below 600 CSS px |
-| Medium / tablet | 600–1023 CSS px |
-| Large / desktop | 1024 CSS px and above |
-
-The active profile updates when the browser changes width or rotates. Use defaults resets the overrides for discovered cameras in that profile. New cameras inherit their default visibility; existing 0.1.0 selections are preserved. Profiles are per browser/user/settings ID, not centrally shared across devices. The favorites filter further narrows the active camera list.
-
-If automatic resource registration fails, add the downloaded JS under Settings > Dashboards > Resources as a JavaScript module; use the actual path shown by Marketplace. Do not register it twice.
+If you have not installed the old dashboard plugin, skip migration.
 
 ## Features
 
-- Automatically discovers existing camera entities; new cameras are visible by default.
-- Mushroom-inspired, HA-theme-aware cards; auto or 1–6 columns, mobile layout, normal/compact density, area/custom grouping, favorites filter.
-- Snapshot, focus, all-live, eco and paused modes. Native HA live picture-entity card, previous/next, browser fullscreen and more-info.
-- Camera Manager: show/hide, rename, favorite, reorder, categories, global and per-camera intervals, optional focus rotation.
-- Snapshot requests are bounded to two concurrent requests, use a 12-second timeout, retain the last good image, and show success age or request errors. Hidden/background cards pause work.
-- Settings are stored in browser localStorage, scoped to HA user and settings_id. They synchronize among cards in the same browser, not across devices. No camera images or credentials are persisted.
-- Guide included; no extra packages or external network services.
+- Camera discovery, snapshot wall, live focus, all-live, eco and pause modes.
+- Normal/compact layout, automatic or 1–6 columns, favorites and area/custom grouping.
+- Camera Manager: visibility defaults, rename, reorder, category, refresh intervals, focus rotation.
+- Settings: independent visibility overrides for small (under 600 CSS px), medium (600–1023 px) and large (1024 px and above) screen profiles. Use default / Always show / Always hide. New cameras inherit defaults.
+- Browser-local preferences per user, origin and settings ID. No server-side sync.
+- At most two concurrent snapshot requests, retained last good images, age/error indicators and background suspension.
+- Live viewing uses HA native picture-entity card helpers if loaded, otherwise the local camera MJPEG proxy where supported. Open camera details for the native viewer if the inline stream is unavailable.
+- User Guide, no external dependencies or assets.
 
 ## Limitations
 
-This is an initial, not yet live-tested release. Snapshot availability, live streaming, area metadata and fullscreen depend on HA, browser and the camera integration. A successful snapshot request does not prove the upstream camera generated a fresh frame. All-live can be resource intensive. Upstream frozen-frame detection is planned for 0.2.0; PTZ is deferred until after 1.0.0. See ROADMAP.md. Settings are not server-side. Test with a small number of cameras first.
+Initial integration release; real HA installation and live camera testing are still required. Native live helpers may not be present on a freshly loaded standalone panel; camera proxy compatibility and fullscreen vary by camera/browser. MJPEG fallback may not provide audio or the same quality as native HLS/WebRTC. Snapshot age reflects fetch success, not frame capture time. Frozen-frame investigation is scheduled for 0.2.0. PTZ is deferred until after 1.0.0. Motion highlighting and picture-in-picture are out of scope.
 
 ## Development
 
-The standalone JavaScript file is the installed artifact. Run `node --check semper-sentinel.js` and `node tests/smoke.cjs`. Marketplace can install main directly; releases attach the root JavaScript file. No build dependencies.
+The integration lives in `custom_components/semper_sentinel/`. The panel JavaScript is bundled in its frontend folder. Run `node --check custom_components/semper_sentinel/frontend/semper-sentinel.js`, `node tests/smoke.cjs`, and `python tests/test_integration.py`. The lifecycle test uses mocked HA APIs; it is not a real HA instance test.
 
 ## License
 
-No license has been selected yet; public availability does not grant a general redistribution license.
+No distribution license has been selected. Public access does not grant a general redistribution license.

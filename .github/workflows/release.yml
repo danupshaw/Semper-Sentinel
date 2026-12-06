@@ -1,4 +1,4 @@
-name: Validate and publish release
+name: Validate and publish integration
 on:
   push:
     branches: [main]
@@ -13,17 +13,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check semper-sentinel.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: node --check custom_components/semper_sentinel/frontend/semper-sentinel.js
       - run: node tests/smoke.cjs
-      - name: Publish version if missing
+      - run: python -m compileall -q custom_components/semper_sentinel
+      - run: python tests/test_integration.py
+      - name: Verify metadata and publish version if missing
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(sed -nE 's@^// Semper Sentinel v([0-9]+\.[0-9]+\.[0-9]+) .*@\1@p' semper-sentinel.js)
-          test -n "$version"
-          grep -Fq "const VERSION=\"$version\";" semper-sentinel.js
+          version=$(python -c 'import json; print(json.load(open("custom_components/semper_sentinel/manifest.json"))["version"])')
+          grep -Fq "const VERSION=\"$version\";" custom_components/semper_sentinel/frontend/semper-sentinel.js
+          grep -Fq "VERSION = \"$version\"" custom_components/semper_sentinel/__init__.py
           grep -Fxq "## $version" CHANGELOG.md
           if ! gh release view "v$version" >/dev/null 2>&1; then
-            gh release create "v$version" semper-sentinel.js --target "$GITHUB_SHA" --title "Semper Sentinel $version" --notes-file CHANGELOG.md
+            gh release create "v$version" --target "$GITHUB_SHA" --title "Semper Sentinel $version" --notes-file CHANGELOG.md
           fi
