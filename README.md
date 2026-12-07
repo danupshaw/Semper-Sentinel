@@ -4,6 +4,8 @@
 
 A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, recording, external service, helpers, or additional entities.
 
+> ⚠️ **Important:** This is an independently maintained community project provided without warranty or guaranteed support. Install and use it at your own risk. Please review the Disclaimer, Warranty, and Support section before proceeding.
+
 ## Install through Marketplace
 
 1. In Marketplace, open **Custom repositories**.
@@ -43,6 +45,45 @@ Initial integration release; real HA installation and live camera testing are st
 ## Development
 
 The integration lives in `custom_components/semper_sentinel/`. The panel JavaScript is bundled in its frontend folder. Run `node --check custom_components/semper_sentinel/frontend/semper-sentinel.js`, `node tests/smoke.cjs`, and `python tests/test_integration.py`. The lifecycle test uses mocked HA APIs; it is not a real HA instance test.
+
+## ⚠️ Disclaimer, Warranty, and Support
+
+This project is independently developed and maintained on a voluntary basis. It is made available to the community in the hope that others will find it useful.
+
+### No Warranty
+
+This software is provided **"as is" and "as available," without warranty of any kind, either express or implied.** No guarantees are made regarding its functionality, reliability, stability, security, compatibility, performance, or continued development.
+
+Installation and use of this software are entirely at your own risk.
+
+### User Responsibility
+
+By choosing to install or use this software, you assume responsibility for maintaining, troubleshooting, and recovering your own Home Assistant installation.
+
+Users are strongly encouraged to maintain current backups before installing, updating, or modifying this software.
+
+To the fullest extent permitted by applicable law, the developer assumes no responsibility or liability for data loss, system instability, configuration changes, service interruptions, incompatibilities, or other damages resulting from the installation, use, update, or removal of this software.
+
+### Support and Bug Reporting
+
+Bug reports, feature requests, constructive feedback, and community contributions are welcomed and encouraged. Please submit these through the repository's GitHub Issues section.
+
+While I genuinely want to help users resolve problems and improve the software, my availability to provide support is limited by my professional and personal commitments.
+
+Support is provided on a voluntary, best-effort basis. No guarantee is made regarding:
+
+- Responses to reported issues or support requests.
+- Timelines for investigating or resolving problems.
+- Availability of bug fixes or software updates.
+- Compatibility with future Home Assistant releases.
+- Continued maintenance or development.
+- The ability to repair or restore affected Home Assistant installations.
+
+Users should be prepared to independently troubleshoot and resolve problems that may arise.
+
+I appreciate your understanding, patience, and willingness to contribute to making this project better for everyone.
+
+— Dan Upshaw
 
 ## License
 
