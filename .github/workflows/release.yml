@@ -2,7 +2,17 @@ name: Validate and publish integration
 on:
   push:
     branches: [main]
+    paths:
+      - 'custom_components/semper_sentinel/manifest.json'
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified version if missing
+        type: boolean
+        default: false
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -21,7 +31,7 @@ jobs:
       - run: python -m compileall -q custom_components/semper_sentinel
       - run: python tests/test_integration.py
       - name: Verify metadata and publish version if missing
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish == true)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
