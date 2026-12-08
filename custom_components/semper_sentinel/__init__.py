@@ -24,7 +24,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not runtime["static_registered"]:
         path = Path(__file__).parent / "frontend" / "semper-sentinel.js"
         await hass.http.async_register_static_paths(
-            [StaticPathConfig(STATIC_URL, str(path), cache_headers=False)]
+            [
+                StaticPathConfig(STATIC_URL, str(path), cache_headers=False),
+                StaticPathConfig(
+                    "/semper_sentinel_static/icon.png",
+                    str(Path(__file__).parent / "brand" / "icon.png"),
+                    cache_headers=False,
+                ),
+            ]
         )
         runtime["static_registered"] = True
     if not runtime["panel_registered"]:

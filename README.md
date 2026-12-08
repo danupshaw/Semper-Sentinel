@@ -1,5 +1,7 @@
 # Semper Sentinel
 
+<img src="custom_components/semper_sentinel/brand/icon.png" alt="Semper Sentinel fox with blue binoculars" width="128" height="128">
+
 **Version 0.1.2 · Early integration release**
 
 A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, recording, external service, helpers, or additional entities.
