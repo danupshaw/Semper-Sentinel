@@ -48,6 +48,10 @@ Initial integration release; real HA installation and live camera testing are st
 
 The integration lives in `custom_components/semper_sentinel/`. The panel JavaScript is bundled in its frontend folder. Run `node --check custom_components/semper_sentinel/frontend/semper-sentinel.js`, `node tests/smoke.cjs`, and `python tests/test_integration.py`. The lifecycle test uses mocked HA APIs; it is not a real HA instance test.
 
+## Marketplace update notes
+
+For a Marketplace update, open **Settings → Updates** in Home Assistant and select the pending update. The release summary gives the new version, what changed, and any steps you need to take. Each future Marketplace release will include the same versioned summary in this README.
+
 ## ⚠️ Disclaimer, Warranty, and Support
 
 This project is independently developed and maintained on a voluntary basis. It is made available to the community in the hope that others will find it useful.
