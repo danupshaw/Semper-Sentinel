@@ -5,11 +5,12 @@ const m=JSON.parse(fs.readFileSync('hacs.json','utf8'));
 assert.equal(m.name,'Semper Sentinel');
 const manifest=JSON.parse(fs.readFileSync('custom_components/semper_sentinel/manifest.json','utf8'));
 assert.equal(manifest.config_flow,true);
-assert.equal(manifest.version,'0.1.2');
+assert.equal(manifest.version,'0.1.3');
 const registry=new Map();
 const window={};
-class HTMLElement{attachShadow(){this.shadowRoot={};}}
-const context={window,HTMLElement,URL,location:{origin:'https://ha.example'},customElements:{get:k=>registry.get(k),define:(k,v)=>registry.set(k,v)}};
+class HTMLElement extends EventTarget{attachShadow(){this.shadowRoot=new EventTarget();}}
+class TestCustomEvent extends Event {constructor(type, options){super(type, options);this.detail=options.detail;}}
+const context={window,HTMLElement,CustomEvent:TestCustomEvent,URL,location:{origin:'https://ha.example'},customElements:{get:k=>registry.get(k),define:(k,v)=>registry.set(k,v)}};
 vm.runInNewContext(fs.readFileSync('custom_components/semper_sentinel/frontend/semper-sentinel.js','utf8'),context);
 assert.ok(registry.get('semper-sentinel-panel'));
 const Card=registry.get('semper-sentinel-content');assert.ok(Card);
@@ -49,3 +50,26 @@ card._hass.states['camera.front'].attributes.entity_picture='/api/camera_proxy/c
 assert.equal(card._streamUrl('camera.front'),'https://ha.example/api/camera_proxy_stream/camera.front?token=test-token');
 card._hass.states['camera.front'].attributes.entity_picture='https://other.example/api/camera_proxy/camera.front?token=test-token';assert.equal(card._streamUrl('camera.front'),null);
 console.log('Panel registration and local stream fallback checks passed');
+
+
+// Dispatch through the same shadow-root listeners used by the dashboard.
+function fireControl(card, type, dataset, value) {
+  const event = new Event(type);
+  const control = {dataset, value, closest: selector => selector === 'button' ? control : null};
+  Object.defineProperty(event, 'target', {get: () => control});
+  card.shadowRoot.dispatchEvent(event);
+}
+for (const tab of ['manager', 'settings', 'guide', 'overview']) {
+  fireControl(card, 'click', {tab});
+  assert.equal(card.tab, tab);
+}
+const opened = [];
+card.addEventListener('hass-more-info', event => {
+  assert.ok(event.bubbles && event.composed);
+  opened.push(event.detail.entityId);
+});
+fireControl(card, 'change', {pref: 'mode'}, 'paused');
+assert.equal(card.p.mode, 'paused');
+fireControl(card, 'click', {act: 'open-camera', id: 'camera.front'});
+assert.deepEqual(opened, ['camera.front']);
+console.log('Navigation, preferences and native camera dialog events passed');

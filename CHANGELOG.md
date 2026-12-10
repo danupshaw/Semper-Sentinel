@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+Version 0.1.3 fixes the navigation buttons and camera clicks. Select a camera to open its Home Assistant dialog. The navigation row stays beneath the header as you scroll.
+
+Checks before publication: navigation and camera events, integration setup/reload, and a populated browser-preference upgrade from 0.1.2 passed in isolated tests. Live camera playback, scroll positioning, and the installed Marketplace update dialog await verification in Home Assistant.
+
 ## 0.1.2
 
 - Convert Dashboard plugin to a config-flow Integration with an automatically registered sidebar panel.

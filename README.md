@@ -2,7 +2,7 @@
 
 <img src="custom_components/semper_sentinel/brand/icon.png" alt="Semper Sentinel fox with blue binoculars" width="128" height="128">
 
-**Version 0.1.2 · Early integration release**
+Version 0.1.3 fixes the navigation buttons and camera clicks. Select a camera to open its Home Assistant dialog. The navigation row stays beneath the header as you scroll.
 
 A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, recording, external service, helpers, or additional entities.
 
@@ -12,7 +12,7 @@ A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, rec
 
 1. In Marketplace, open **Custom repositories**.
 2. Add `https://github.com/danupshaw/Semper-Sentinel` as an **Integration**, not a Dashboard.
-3. Download **0.1.2** (or the newest integration release) and restart Home Assistant.
+3. Download **0.1.3** (or the newest integration release) and restart Home Assistant.
 4. Open **Settings > Devices & Services > Add integration** and search for **Semper Sentinel**. Confirm setup.
 5. Open **Semper Sentinel** in your sidebar. No dashboard or YAML is required.
 
