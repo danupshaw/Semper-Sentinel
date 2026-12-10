@@ -2,7 +2,7 @@
 
 <img src="custom_components/semper_sentinel/brand/icon.png" alt="Semper Sentinel fox with blue binoculars" width="128" height="128">
 
-Version 0.1.4 adds Appearance with independent light and dark palettes. Search Camera Manager by name, area, category or entity ID and choose Phone, Tablet or Desktop beside each camera. Existing visibility selections carry over.
+Version 0.1.5 adds drag-to-arrange on Overview, pins navigation above every page, clarifies bulk visibility controls and reduces the height of camera search.
 
 A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, recording, external service, helpers, or additional entities.
 
@@ -12,7 +12,7 @@ A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, rec
 
 1. In Marketplace, open **Custom repositories**.
 2. Add `https://github.com/danupshaw/Semper-Sentinel` as an **Integration**, not a Dashboard.
-3. Download **0.1.4** (or the newest integration release) and restart Home Assistant.
+3. Download **0.1.5** (or the newest integration release) and restart Home Assistant.
 4. Open **Settings > Devices & Services > Add integration** and search for **Semper Sentinel**. Confirm setup.
 5. Open **Semper Sentinel** in your sidebar. No dashboard or YAML is required.
 
@@ -31,6 +31,7 @@ If you have not installed the old dashboard plugin, skip migration.
 
 ## Features
 
+- Choose **Arrange cameras** on Overview, drag a handle or use the arrows, then choose **Done arranging**. Camera Manager uses the same saved order.
 - Camera discovery, snapshot wall, live focus, all-live, eco and pause modes.
 - Normal/compact layout, automatic or 1–6 columns, favorites and area/custom grouping.
 - Camera Manager: visibility defaults, rename, reorder, category, refresh intervals, focus rotation.

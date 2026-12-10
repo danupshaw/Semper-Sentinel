@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+Version 0.1.5 adds drag-to-arrange on Overview, pins navigation above every page, clarifies bulk visibility controls and reduces the height of camera search.
+
 ## 0.1.4
 
 Version 0.1.4 adds Appearance with independent light and dark palettes. Search Camera Manager by name, area, category or entity ID and choose Phone, Tablet or Desktop beside each camera. Existing visibility selections carry over.
