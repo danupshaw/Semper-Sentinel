@@ -17,7 +17,7 @@ def read_catalog(hass, connection, msg):
     vol.Required("type"): DOMAIN + "/label",
     vol.Required("camera"): vol.All(str, vol.Length(min=1, max=255)),
     vol.Optional("if_missing", default=False): bool,
-    vol.Required("field"): vol.In(("name", "category")),
+    vol.Required("field"): vol.In(("name", "category", "parent")),
     vol.Required("value"): vol.All(str, vol.Length(max=255)),
 })
 @websocket_api.require_admin

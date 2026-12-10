@@ -30,9 +30,11 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
     check(!options.open,"overview controls initially collapsed");
     options.open=true;
     const columns=options.querySelector("[data-pref=columns]");
-    columns.value="6";
+    const maxColumns=window.innerWidth<600?3:6;
+    check(columns.options.length===maxColumns+1,"column choices");
+    columns.value=String(maxColumns);
     columns.dispatchEvent(new Event("change",{bubbles:true}));
-    check(getComputedStyle(content.querySelector(".grid")).gridTemplateColumns.split(" ").length===6,"six columns");
+    check(getComputedStyle(content.querySelector(".grid")).gridTemplateColumns.split(" ").length===maxColumns,"column count");
     panel.content._set("columns",1);
   }
   main.scrollTop=1800;

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8
+
+Version 0.1.8 links standalone snapshots to a uniquely matching camera code and includes them in source selection. Camera Manager opens collapsed. Phone layouts offer Auto or one to three columns.
+
 ## 0.1.7
 
 Version 0.1.7 groups camera entities by device, adds separate snapshot and live sources, shares camera names and categories, and supports six mobile columns. View controls collapse and snapshot times can use AM/PM, 24-hour time or stay hidden.
