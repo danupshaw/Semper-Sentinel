@@ -5,7 +5,7 @@ const m=JSON.parse(fs.readFileSync('hacs.json','utf8'));
 assert.equal(m.name,'Semper Sentinel');
 const manifest=JSON.parse(fs.readFileSync('custom_components/semper_sentinel/manifest.json','utf8'));
 assert.equal(manifest.config_flow,true);
-assert.equal(manifest.version,'0.1.8');
+assert.equal(manifest.version,'0.1.9');
 const registry=new Map();
 const window={};
 class HTMLElement extends EventTarget{attachShadow(){this.shadowRoot=new EventTarget();}}
@@ -145,3 +145,7 @@ assert.ok(helpers._cameras().includes('camera.cami4snapshot'));
 helpers.labels={'camera.cami4snapshot':{parent:'shop'}};
 helpers._cameras();
 assert.ok(helpers._sources('shop').includes('camera.cami4snapshot'));
+const aliasCamera=new Card();
+aliasCamera._hass={states:{'camera.entry_hd':{attributes:{friendly_name:'Entry HD (CamI1)'}},'camera.cami1snapshot':{attributes:{friendly_name:'CamI1Snapshot'}}},entities:{'camera.entry_hd':{device_id:'device-key'}},devices:{'device-key':{name:'Entry'}}};
+assert.deepEqual(Array.from(aliasCamera._cameras()),['device-key']);
+assert.equal(aliasCamera._sourceLabel('device-key'),'Entry HD (CamI1)');
