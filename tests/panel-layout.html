@@ -42,16 +42,38 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
   check(nav.getBoundingClientRect().top===before,"navigation moved");
   check(document.documentElement.scrollHeight<=innerHeight+1,"outer document overflows");
 }
+(async()=>{
+let contextRequests=0;
+panel.addEventListener("context-request",()=>contextRequests++);
+customElements.define("test-camera-player",class extends HTMLElement {
+  connectedCallback(){this.dispatchEvent(new Event("context-request",{bubbles:true,composed:true}));}
+});
+window.loadCardHelpers=async()=>({createCardElement(config){
+  const card=document.createElement("test-camera-player");card.dataset.entity=config.entity;return card;
+}});
 panel.content._sources=()=>["camera.test0","camera.test1"];
 panel.content._source=()=>"camera.test1";
 panel.content._openViewer("camera.test0");
 let viewer=panel.content.streamDialog;
 check(viewer.open && viewer.querySelector("select").value==="camera.test1","viewer opens saved stream");
+await Promise.resolve();
+check(contextRequests===1 && viewer.querySelector("test-camera-player").dataset.entity==="camera.test1","player receives app context and saved entity");
 viewer.querySelector("select").value="camera.test0";
 viewer.querySelector("select").dispatchEvent(new Event("change"));
-viewer.close();
+await Promise.resolve();
+check(viewer.querySelector("test-camera-player").dataset.entity==="camera.test0","player switches source");
+const rect=viewer.getBoundingClientRect();
+function tap(x,y){
+  viewer.dispatchEvent(new PointerEvent("pointerdown",{clientX:x,clientY:y}));
+  viewer.dispatchEvent(new MouseEvent("click",{clientX:x,clientY:y}));
+}
+tap(rect.left+2,rect.top+2);
+check(viewer.open,"inside padding keeps viewer open");
+tap(rect.left-2,rect.top);
+check(!viewer.open,"backdrop closes viewer");
 panel.content._openViewer("camera.test0");
 check(panel.content.streamDialog.querySelector("select").value==="camera.test1","temporary stream selection resets");
 panel.content.streamDialog.close();
 document.documentElement.dataset.result="passed";
+})();
 </script>

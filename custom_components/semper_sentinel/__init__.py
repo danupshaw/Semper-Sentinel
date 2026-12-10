@@ -7,7 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 DOMAIN = "semper_sentinel"
-VERSION = "0.1.10"
+VERSION = "0.1.11"
 PANEL_PATH = "semper-sentinel"
 STATIC_URL = f"/semper_sentinel_static/{VERSION}/semper-sentinel.js"
 

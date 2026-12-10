@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.11
+
+Version 0.1.11 fixes a blank camera viewer by keeping the live player connected to Home Assistant. Tap or click outside the viewer to close it.
+
 ## 0.1.10
 
 Version 0.1.10 adds a camera viewer with a temporary stream selector. Each visit starts with the stream saved in Camera Manager. The User Guide now explains stream choices and screen visibility controls with examples.
