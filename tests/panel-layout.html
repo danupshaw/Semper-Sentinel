@@ -42,5 +42,16 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
   check(nav.getBoundingClientRect().top===before,"navigation moved");
   check(document.documentElement.scrollHeight<=innerHeight+1,"outer document overflows");
 }
+panel.content._sources=()=>["camera.test0","camera.test1"];
+panel.content._source=()=>"camera.test1";
+panel.content._openViewer("camera.test0");
+let viewer=panel.content.streamDialog;
+check(viewer.open && viewer.querySelector("select").value==="camera.test1","viewer opens saved stream");
+viewer.querySelector("select").value="camera.test0";
+viewer.querySelector("select").dispatchEvent(new Event("change"));
+viewer.close();
+panel.content._openViewer("camera.test0");
+check(panel.content.streamDialog.querySelector("select").value==="camera.test1","temporary stream selection resets");
+panel.content.streamDialog.close();
 document.documentElement.dataset.result="passed";
 </script>

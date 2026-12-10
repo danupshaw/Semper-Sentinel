@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10
+
+Version 0.1.10 adds a camera viewer with a temporary stream selector. Each visit starts with the stream saved in Camera Manager. The User Guide now explains stream choices and screen visibility controls with examples.
+
 ## 0.1.9
 
 Version 0.1.9 shows the live entity name beneath each camera, checks more entity names when matching snapshots, and clarifies the screen visibility reset buttons.

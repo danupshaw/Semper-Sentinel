@@ -1,7 +1,7 @@
-// Semper Sentinel v0.1.9 — Home Assistant integration panel
+// Semper Sentinel v0.1.10 — Home Assistant integration panel
 (function sentinel(){
 "use strict";
-const VERSION="0.1.9";
+const VERSION="0.1.10";
 const THEMES=Object.freeze({
   coastal:{name:"Coastal Slate",light:["#F2F7F9","#E2EEF3","#FFFFFF","#087C9E","#183141","#B7CCD7"],dark:["#101B24","#1C303E","#263F4E","#66D4EB","#E9F3F8","#385464"]},
   forest:{name:"Forest Teal",light:["#F4F8F6","#DCEDE7","#FFFFFF","#087F7A","#18382F","#B6D0C6"],dark:["#101D1C","#203630","#29473E","#71D8C5","#E6F5ED","#406357"]},
@@ -74,10 +74,10 @@ class SemperSentinel extends HTMLElement{
  static getStubConfig(){return {title:"Semper Sentinel",view:"overview",settings_id:"default"};}
  getCardSize(){return 8;}
  getGridOptions(){return {columns:12,min_columns:6,rows:8,min_rows:3};}
- set hass(h){this._hass=h;this._connectCatalog();const key="semper-sentinel:0:"+String(h.user?.id||"anonymous")+":"+String(this.cfg.settings_id||"default");if(key!==this.key){this.key=key;this._load();this._signature=null;}this._applyTheme();const ids=this._cameras();const sig=JSON.stringify(ids.map(id=>[id,this._sources(id),this._name(id),h.states[id]?.attributes?.friendly_name,h.entities?.[id]?.area_id,h.devices?.[h.entities?.[id]?.device_id]?.area_id]));if(sig!==this._signature){this._signature=sig;this._render();}for(const card of this.liveCards.values())if(card.tagName!=="IMG")card.hass=h;this._updateStatus();}
+ set hass(h){this._hass=h;if(this.dialogCard)this.dialogCard.hass=h;this._connectCatalog();const key="semper-sentinel:0:"+String(h.user?.id||"anonymous")+":"+String(this.cfg.settings_id||"default");if(key!==this.key){this.key=key;this._load();this._signature=null;}this._applyTheme();const ids=this._cameras();const sig=JSON.stringify(ids.map(id=>[id,this._sources(id),this._name(id),h.states[id]?.attributes?.friendly_name,h.entities?.[id]?.area_id,h.devices?.[h.entities?.[id]?.device_id]?.area_id]));if(sig!==this._signature){this._signature=sig;this._render();}for(const card of this.liveCards.values())if(card.tagName!=="IMG")card.hass=h;this._updateStatus();}
  get hass(){return this._hass;}
  connectedCallback(){this._connectCatalog();this.screen=screenProfile(window.innerWidth||1024);window.addEventListener("resize",this._resize);document.addEventListener("visibilitychange",this._visibility);window.addEventListener("storage",this._storage);window.addEventListener("semper-sentinel-settings",this._sync);this._observer=new IntersectionObserver(entries=>{this.visible=entries.some(e=>e.isIntersecting);if(this.visible)this._resume();else this._suspend();});this._observer.observe(this);this.visible=true;this._render();this._timer=setInterval(this._tick,1000);this._tick();}
- disconnectedCallback(){this.catalogConnection=null;this.unsubscribeLabels?.();this.unsubscribeLabels=null;window.removeEventListener("resize",this._resize);clearInterval(this._timer);this._observer?.disconnect();document.removeEventListener("visibilitychange",this._visibility);window.removeEventListener("storage",this._storage);window.removeEventListener("semper-sentinel-settings",this._sync);this._suspend();for(const v of this.cache.values())if(v.url)URL.revokeObjectURL(v.url);this.cache.clear();this.tiles.clear();}
+ disconnectedCallback(){this.streamDialog?.close();this.catalogConnection=null;this.unsubscribeLabels?.();this.unsubscribeLabels=null;window.removeEventListener("resize",this._resize);clearInterval(this._timer);this._observer?.disconnect();document.removeEventListener("visibilitychange",this._visibility);window.removeEventListener("storage",this._storage);window.removeEventListener("semper-sentinel-settings",this._sync);this._suspend();for(const v of this.cache.values())if(v.url)URL.revokeObjectURL(v.url);this.cache.clear();this.tiles.clear();}
  _load(){let saved={};try{if(this.key)saved=JSON.parse(localStorage.getItem(this.key)||"{}")||{};}catch(e){}this.p={...defaults,...(this.cfg.defaults||{}),...saved,items:{...(this.cfg.defaults?.items||{}),...(saved.items||{})}};this.p.profiles=Object.fromEntries(SCREEN_PROFILES.map(([k])=>[k,{...(this.cfg.defaults?.profiles?.[k]||{}),...(saved.profiles?.[k]||{})}]));this.p.interval=clamp(this.p.interval,5,300,30);this.p.columns=clamp(this.p.columns,0,6,0);}
  _save(){try{if(this.key)localStorage.setItem(this.key,JSON.stringify(this.p));}catch(e){this.storageError=true;}window.dispatchEvent(new CustomEvent("semper-sentinel-settings",{detail:{key:this.key,sender:this}}));}
  _connectCatalog(){
@@ -312,13 +312,13 @@ class SemperSentinel extends HTMLElement{
    }).join("");
    return `<h3>Appearance</h3><label>Snapshot time <select data-pref="clock">${this._options([["12","12-hour (AM/PM)"],["24","24-hour"],["off","Hide time"]],this.p.clock||"12")}</select></label><div class="bar">${select("light","Light theme",options)}${select("dark","Dark theme",options)}${select("primary","Primary theme",[["light","Light"],["dark","Dark"]])}${select("control","Appearance control",[["ha","Follow Home Assistant"],["primary","Always use primary theme"]])}</div><p>Active theme: <strong data-active-theme></strong></p><div class="previews">${previews}</div><button data-act="reset-theme">Restore default appearance</button>`;
  }
- _guide(){return `<div class="guide"><h3>Overview</h3><p>Choose Snapshot for periodic still images, Focus for one live camera plus snapshots, All live for supported cameras, Eco for slower refreshes, or Paused to retain still images. Click a tile to open its Home Assistant camera dialog. In Focus mode, use the arrows to change the featured camera, or set a 15, 30 or 60 second interval in Camera Manager. Choose Arrange cameras to drag a tile by its handle or move it with the arrows. Done arranging locks the order. Grouped views use this order within each group. Fullscreen depends on the browser.</p><h3>Camera Manager</h3><p>Show or hide any discovered camera, rename it, choose a category, mark favorites, reorder, or override its refresh interval. Favorites are available through the Show filter. Search Camera Manager by name, room, category or entity ID. Use the Phone, Tablet and Desktop checkboxes beside each camera to choose where it appears. Use “Show by default” for all three screens restores inheritance. Settings are local to this browser and user, shared by cards with the same settings ID.</p><h3>Reliability and privacy</h3><p>Snapshot ages report the last successful fetch, not the camera's capture time. CHECK means the camera is unavailable, a snapshot request failed, or the last successful fetch is older than twice its interval (minimum 30 seconds). Read the status under the camera name for the reason; an upstream camera can still return an old frame successfully. Images stay in memory and are never recorded or sent outside Home Assistant. Live streams are provided by Home Assistant, using native card helpers when available or the local camera proxy otherwise. Camera details provides an alternative native viewer. Availability depends on the camera integration. Background or offscreen cards stop refreshes and release native stream cards.</p><h3>Version ${VERSION}</h3><p>Upstream frozen-frame detection is planned for 0.2.0; PTZ is planned after 1.0.0.</p></div>`;}
+ _guide(){return `<div class="guide"><h3>Overview</h3><p>Choose Snapshot for periodic still images, Focus for one live camera plus snapshots, All live for supported cameras, Eco for slower refreshes, or Paused to retain still images. Tap a camera tile to open the viewer. It starts with the Open camera stream selected for that device in Camera Manager. Use Viewing stream to switch for this visit. For example, try Clear to inspect detail, then switch to Fluent for a lower-bandwidth view. Close returns to the wall. Opening the camera again starts with your saved choice. Camera details opens Home Assistant’s native dialog for the currently selected stream. In Focus mode, use the arrows to change the featured camera, or set a 15, 30 or 60 second interval in Camera Manager. Choose Arrange cameras to drag a tile by its handle or move it with the arrows. Done arranging locks the order. Grouped views use this order within each group. Fullscreen depends on the browser.</p><h3>Camera Manager</h3><p>Show or hide any discovered camera, rename it, choose a category, mark favorites, reorder, or override its refresh interval. Favorites are available through the Show filter. Search Camera Manager by name, room, category or entity ID. Use the Phone, Tablet and Desktop checkboxes beside each camera to choose where it appears. Use “Show by default” for all three screens restores inheritance. Screen choices and stream preferences are saved for this browser and Home Assistant user. Display names and custom categories are shared across users and devices.</p><h3>Which cameras appear?</h3><p>Show by default sets the starting choice for one camera. If Basement Shop is checked there, unchecking Phone hides it in a narrow window and leaves Tablet and Desktop alone. Use “Show by default” for all three screens removes all three exceptions for that camera.</p><p>Bulk buttons apply to the cameras listed by your search. Search for driveway, then choose Hide listed cameras under Phone to hide only those results on phone-sized screens. Use each camera’s “Show by default” checkbox in that same row clears only their phone overrides. An empty search includes every camera.</p><h3>Streams and snapshots</h3><p>Snapshot source supplies the still image on the wall. Open camera stream sets the initial viewer source, so you can use a small still image and open a higher-resolution stream. Expand a camera in Camera Manager to change either choice. Refresh requests a new still immediately. A per-camera refresh interval of zero uses Default snapshot refresh. Appearance lets you show the last successful fetch time in 12-hour or 24-hour format or hide it.</p><h3>Reliability and privacy</h3><p>Snapshot ages report the last successful fetch, not the camera's capture time. CHECK means the camera is unavailable, a snapshot request failed, or the last successful fetch is older than twice its interval (minimum 30 seconds). Read the status under the camera name for the reason; an upstream camera can still return an old frame successfully. Images stay in memory and are never recorded or sent outside Home Assistant. Live streams are provided by Home Assistant, using native card helpers when available or the local camera proxy otherwise. Camera details provides an alternative native viewer. Availability depends on the camera integration. Background or offscreen cards stop refreshes and release native stream cards.</p><h3>Version ${VERSION}</h3><p>Upstream frozen-frame detection is planned for 0.2.0; PTZ is planned after 1.0.0.</p></div>`;}
  _render(){if(!this.shadowRoot)return;this._suspend();this.tiles.clear();const ids=this._cameras();const count=this._shown().length;this.shadowRoot.innerHTML=`<style>${css}</style><ha-card><div class="header"><img class="logo" src="/semper_sentinel_static/icon.png" alt=""><div class="grow"><h2>${esc(this.cfg.title||"Semper Sentinel")}</h2><small>${count} displayed · ${ids.length-count} hidden or filtered · ${esc(this.screen)}</small></div><small>v${VERSION}</small></div>${this.cfg.hide_tabs?"":`<div class="tabs">${TABS.map(([v,l])=>`<button data-tab="${v}" class="${this.tab===v?"active":""}">${l}</button>`).join("")}</div>`}${this.tab==="manager"?this._manager():this.tab==="settings"?this._settings():this.tab==="guide"?this._guide():this._overview()}${this.catalogError?'<p role="alert">Shared camera settings could not be loaded or saved.</p>':this.storageError?'<p class="note">Browser storage unavailable; settings may not persist.</p>':""}<div class="bottom">Semper Sentinel · Local camera viewing · No recording</div></ha-card>`;const controls=this.shadowRoot.querySelector(".view-controls");if(controls)controls.ontoggle=()=>{this.controlsOpen=controls.open;};this.shadowRoot.querySelectorAll(".tile").forEach(t=>this.tiles.set(t.dataset.id,t));if(this.tab==="manager")this._filterRows();this._applyTheme();this._updateStatus();this._resume();}
  _click(e){const b=e.target.closest?.("button");
- if(!b){const tile=e.target.closest?.(".tile");if(tile&&!this.arranging)this._details(tile.dataset.id);return;}const a=b.dataset.act,id=b.dataset.id;if(b.dataset.tab){this._switchTab(b.dataset.tab);return;}if(a==="expand"){if(this.expanded.has(id))this.expanded.delete(id);else this.expanded.add(id);this._render();return;}if(a==="reset-theme"){this._set("theme",{...THEME_DEFAULTS});return;}
+ if(!b){const tile=e.target.closest?.(".tile");if(tile&&!this.arranging)this._openViewer(tile.dataset.id);return;}const a=b.dataset.act,id=b.dataset.id;if(b.dataset.tab){this._switchTab(b.dataset.tab);return;}if(a==="expand"){if(this.expanded.has(id))this.expanded.delete(id);else this.expanded.add(id);this._render();return;}if(a==="reset-theme"){this._set("theme",{...THEME_DEFAULTS});return;}
  if(a==="inherit"){for(const [profile] of SCREEN_PROFILES)for(const key of [id,...this._sources(id)])delete this.p.profiles[profile][key];this._save();this._render();return;}
  if(a==="arrange"){this._cancelDrag();this.arranging=!this.arranging;this._lastRotation=Date.now();this._render();return;}
- if(a==="open-camera"){if(!this.arranging)this._details(id);}else if(a==="favorite")this._edit(id,"favorite",!this._item(id).favorite);else if(a==="profile-bulk")this._bulkProfile(b.dataset.profile,b.dataset.value);else if(a==="compact")this._set("compact",!this.p.compact);else if(a==="refresh")this._refresh();else if(a==="all"||a==="none"){for(const i of this._cameras().filter(id=>this._matchesCamera(id)))this.p.items[i]={...this._item(i),enabled:a==="all"};this._save();this._render();}else if(a==="close"){this.focusId=null;if(this.p.mode==="focus")this.p.mode="snapshot";this._save();this._render();}else if(a==="prev"||a==="next"){const ids=this._shown();if(ids.length){this.focusId=ids[(ids.indexOf(this.focusId)+(a==="next"?1:ids.length-1))%ids.length];this._lastRotation=Date.now();this._render();}}else if(a==="fullscreen"){const f=this.shadowRoot.querySelector(".focus");if(document.fullscreenElement)document.exitFullscreen?.();else if(f?.requestFullscreen)f.requestFullscreen().catch(()=>this._details());else this._details();}else if(a==="details")this._details();else if(["up","down","earlier","later"].includes(a)){
+ if(a==="open-camera"){if(!this.arranging)this._openViewer(id);}else if(a==="favorite")this._edit(id,"favorite",!this._item(id).favorite);else if(a==="profile-bulk")this._bulkProfile(b.dataset.profile,b.dataset.value);else if(a==="compact")this._set("compact",!this.p.compact);else if(a==="refresh")this._refresh();else if(a==="all"||a==="none"){for(const i of this._cameras().filter(id=>this._matchesCamera(id)))this.p.items[i]={...this._item(i),enabled:a==="all"};this._save();this._render();}else if(a==="close"){this.focusId=null;if(this.p.mode==="focus")this.p.mode="snapshot";this._save();this._render();}else if(a==="prev"||a==="next"){const ids=this._shown();if(ids.length){this.focusId=ids[(ids.indexOf(this.focusId)+(a==="next"?1:ids.length-1))%ids.length];this._lastRotation=Date.now();this._render();}}else if(a==="fullscreen"){const f=this.shadowRoot.querySelector(".focus");if(document.fullscreenElement)document.exitFullscreen?.();else if(f?.requestFullscreen)f.requestFullscreen().catch(()=>this._details());else this._details();}else if(a==="details")this._details();else if(["up","down","earlier","later"].includes(a)){
  const visibleOnly=a==="earlier"||a==="later";
  const ids=visibleOnly?this._shown():this._ordered();
  const step=a==="up"||a==="earlier"?-1:1;
@@ -326,6 +326,79 @@ class SemperSentinel extends HTMLElement{
  }}
 
  _change(e){const t=e.target,k=t.dataset.pref,id=t.dataset.id,f=t.dataset.field;if(t.dataset.parent){this._share(t.dataset.parent,"parent",t.value);return;}if(t.dataset.theme){this._set("theme",normalizeTheme({...normalizeTheme(this.p.theme),[t.dataset.theme]:t.value}));return;}if(t.dataset.profile&&id){this._setProfile(t.dataset.profile,id,t.checked?"show":"hide");return;}if(k){let v=t.value;if(k==="columns")v=clamp(v,0,6,0);if(k==="interval")v=clamp(v,5,300,30);if(k==="rotation")v=clamp(v,0,300,0);if(k==="mode"&&(v==="paused"||v==="snapshot"||v==="eco"||v==="live"))this.focusId=null;this._set(k,v);}else if(id&&f){if(f==="name"||f==="category"){this._share(id,f,t.value.trim());return;}if(f==="snapshot"){const old=this.cache.get(id);if(old?.url)URL.revokeObjectURL(old.url);this.cache.delete(id);}const v=f==="enabled"?t.checked:f==="interval"?(Number(t.value)===0?0:clamp(t.value,5,300,0)):t.value.trim();this._edit(id,f,v,f!=="name"&&f!=="category");}}
+ _openViewer(id){
+   this.streamDialog?.close();
+   const dialog=document.createElement("dialog");
+   this.streamDialog=dialog;
+   dialog.setAttribute("aria-label",this._name(id)+" camera viewer");
+   dialog.style.cssText="box-sizing:border-box;width:min(92vw,800px);max-height:90dvh;overflow:auto;border:1px solid var(--divider-color,#777);border-radius:14px;background:var(--card-background-color,#fff);color:var(--primary-text-color,#222);padding:16px";
+   const title=document.createElement("h2");
+   title.textContent=this._name(id);
+   const label=document.createElement("label");
+   label.textContent="Viewing stream ";
+   const select=document.createElement("select");
+   const sources=this._sources(id);
+   for(const source of sources){
+     const name=this._hass.states[source]?.attributes?.friendly_name||source;
+     select.add(new Option(name,source));
+   }
+   select.style.maxWidth="100%";
+   select.value=this._source(id,"live");
+   label.append(select);
+   const player=document.createElement("div");
+   player.style.margin="12px 0";
+   const details=document.createElement("button");
+   details.textContent="Camera details";
+   const close=document.createElement("button");
+   close.textContent="Close";
+   close.autofocus=true;
+   dialog.append(title,label,player,details,close);
+   document.body.append(dialog);
+   let generation=0;
+   const clear=()=>{
+     generation++;
+     player.querySelector("img")?.removeAttribute("src");
+     player.replaceChildren();
+     if(this.streamDialog===dialog)this.dialogCard=null;
+   };
+   const play=async()=>{
+     clear();
+     const current=generation, source=select.value;
+     player.textContent="Opening stream…";
+     let card;
+     try{
+       const helpers=await window.loadCardHelpers?.();
+       if(helpers)card=helpers.createCardElement({type:"picture-entity",entity:source,camera_image:source,camera_view:"live",show_name:false,show_state:false,tap_action:{action:"none"},hold_action:{action:"none"}});
+     }catch{}
+     if(!dialog.open||current!==generation)return;
+     if(card){
+       card.hass=this._hass;
+       this.dialogCard=card;
+       player.replaceChildren(card);
+       return;
+     }
+     const url=this._streamUrl(source);
+     if(!url){player.textContent="Stream unavailable. Try another stream or open Camera details.";return;}
+     const image=document.createElement("img");
+     image.style.width="100%";
+     image.alt=this._name(id);
+     image.onerror=()=>{if(current===generation)player.textContent="Stream unavailable. Try another stream or open Camera details.";};
+     player.replaceChildren(image);
+     image.src=url;
+   };
+   select.onchange=play;
+   close.onclick=()=>dialog.close();
+   details.onclick=()=>{
+     dialog.close();
+     this.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:select.value},bubbles:true,composed:true}));
+   };
+   dialog.onclose=()=>{
+     clear();dialog.remove();
+     if(this.streamDialog===dialog)this.streamDialog=null;
+   };
+   dialog.showModal();
+   play();
+ }
  _details(id=this.focusId){if(id)this.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:this._source(id,"live")},bubbles:true,composed:true}));}
  _streamUrl(id){const state=this._hass?.states[id];if(!state)return null;try{const picture=new URL(state.attributes.entity_picture||"/api/camera_proxy/"+encodeURIComponent(id),location.origin);if(picture.origin!==location.origin)return null;const token=picture.searchParams.get("token")||state.attributes.access_token;if(!token)return null;const url=new URL("/api/camera_proxy_stream/"+encodeURIComponent(id),location.origin);url.searchParams.set("token",token);return url.href;}catch(e){return null;}}
  _liveError(host,id,key){host.replaceChildren();const msg=document.createElement("div");msg.className="live-error";msg.textContent="Live stream unavailable. ";const b=document.createElement("button");b.textContent="Open camera";b.addEventListener("click",e=>{e.stopPropagation();this.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:this._source(id,"live")},bubbles:true,composed:true}));});msg.append(b);host.append(msg);this.liveCards.delete(key);this._updateTile(id);}

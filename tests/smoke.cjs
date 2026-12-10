@@ -5,7 +5,7 @@ const m=JSON.parse(fs.readFileSync('hacs.json','utf8'));
 assert.equal(m.name,'Semper Sentinel');
 const manifest=JSON.parse(fs.readFileSync('custom_components/semper_sentinel/manifest.json','utf8'));
 assert.equal(manifest.config_flow,true);
-assert.equal(manifest.version,'0.1.9');
+assert.equal(manifest.version,'0.1.10');
 const registry=new Map();
 const window={};
 class HTMLElement extends EventTarget{attachShadow(){this.shadowRoot=new EventTarget();}}
@@ -70,6 +70,7 @@ card.addEventListener('hass-more-info', event => {
 });
 fireControl(card, 'change', {pref: 'mode'}, 'paused');
 assert.equal(card.p.mode, 'paused');
+card._openViewer=id=>card._details(id);
 fireControl(card, 'click', {act: 'open-camera', id: 'camera.front'});
 assert.deepEqual(opened, ['camera.front']);
 console.log('Navigation, preferences and native camera dialog events passed');

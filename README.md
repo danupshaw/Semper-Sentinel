@@ -2,7 +2,7 @@
 
 <img src="custom_components/semper_sentinel/brand/icon.png" alt="Semper Sentinel fox with blue binoculars" width="128" height="128">
 
-Version 0.1.9 shows the live entity name beneath each camera, checks more entity names when matching snapshots, and clarifies the screen visibility reset buttons.
+Version 0.1.10 adds a camera viewer with a temporary stream selector. Each visit starts with the stream saved in Camera Manager. The User Guide now explains stream choices and screen visibility controls with examples.
 
 A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, recording, external service, helpers, or additional entities.
 
@@ -12,7 +12,7 @@ A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, rec
 
 1. In Marketplace, open **Custom repositories**.
 2. Add `https://github.com/danupshaw/Semper-Sentinel` as an **Integration**, not a Dashboard.
-3. Download **0.1.9** (or the newest integration release) and restart Home Assistant.
+3. Download **0.1.10** (or the newest integration release) and restart Home Assistant.
 4. Open **Settings > Devices & Services > Add integration** and search for **Semper Sentinel**. Confirm setup.
 5. Open **Semper Sentinel** in your sidebar. No dashboard or YAML is required.
 
