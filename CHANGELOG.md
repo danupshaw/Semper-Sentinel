@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+Version 1.0.1 makes the video surface a dedicated tap target. Tapping it opens Camera details for the stream currently selected in the viewer.
+
 ## 1.0.0
 
 Version 1.0.0 lets you tap the video in the viewer to open the larger Home Assistant feed for the currently selected stream.
