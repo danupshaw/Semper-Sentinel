@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+Version 1.0.0 lets you tap the video in the viewer to open the larger Home Assistant feed for the currently selected stream.
+
 ## 0.1.11
 
 Version 0.1.11 fixes a blank camera viewer by keeping the live player connected to Home Assistant. Tap or click outside the viewer to close it.

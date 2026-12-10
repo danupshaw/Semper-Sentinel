@@ -2,7 +2,7 @@
 
 <img src="custom_components/semper_sentinel/brand/icon.png" alt="Semper Sentinel fox with blue binoculars" width="128" height="128">
 
-Version 0.1.11 fixes a blank camera viewer by keeping the live player connected to Home Assistant. Tap or click outside the viewer to close it.
+Version 1.0.0 lets you tap the video in the viewer to open the larger Home Assistant feed for the currently selected stream.
 
 A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, recording, external service, helpers, or additional entities.
 
@@ -12,7 +12,7 @@ A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, rec
 
 1. In Marketplace, open **Custom repositories**.
 2. Add `https://github.com/danupshaw/Semper-Sentinel` as an **Integration**, not a Dashboard.
-3. Download **0.1.11** (or the newest integration release) and restart Home Assistant.
+3. Download **1.0.0** (or the newest integration release) and restart Home Assistant.
 4. Open **Settings > Devices & Services > Add integration** and search for **Semper Sentinel**. Confirm setup.
 5. Open **Semper Sentinel** in your sidebar. No dashboard or YAML is required.
 

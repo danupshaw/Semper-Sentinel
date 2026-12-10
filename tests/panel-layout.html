@@ -73,7 +73,14 @@ tap(rect.left-2,rect.top);
 check(!viewer.open,"backdrop closes viewer");
 panel.content._openViewer("camera.test0");
 check(panel.content.streamDialog.querySelector("select").value==="camera.test1","temporary stream selection resets");
-panel.content.streamDialog.close();
+viewer=panel.content.streamDialog;
+viewer.querySelector("select").value="camera.test0";
+viewer.querySelector("select").dispatchEvent(new Event("change"));
+await Promise.resolve();
+let opened;
+panel.addEventListener("hass-more-info",event=>{opened=event.detail.entityId;},{once:true});
+viewer.querySelector("test-camera-player").click();
+check(!viewer.open && opened==="camera.test0","picture opens details for the active stream");
 document.documentElement.dataset.result="passed";
 })();
 </script>

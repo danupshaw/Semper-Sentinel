@@ -1,20 +1,17 @@
-# Roadmap
+# Semper Sentinel roadmap
 
-## 0.2.0
+## 1.0.x · Reliability and compatibility
 
-- Investigate and implement reliable upstream frozen-frame detection, distinguishing an unchanged scene from a stalled camera feed. Discuss detection limitations and design before implementation.
+Verify upgrades from earlier installs, including the original dashboard plugin. Exercise snapshot refresh, stream switching and the larger feed on physical cameras. Check keyboard access, phone layouts and performance with large camera collections.
 
-## Before 1.0.0
+## Proposed 1.1 · Frozen-feed diagnostics
 
-- Validate Marketplace installation and updates, snapshots and live viewing on real Home Assistant cameras, responsive profiles, accessibility, and performance.
-- Validate the new dedicated integration/sidebar installation flow introduced in 0.1.2, including migration from the old dashboard plugin.
-- Polish and stabilize for 1.0.0.
+Investigate how to distinguish a camera that stopped sending fresh frames from a camera watching a still scene. Review detection limits and false alarms before deciding when the viewer should warn users.
 
-## After 1.0.0
+## Later · Camera movement
 
-- Optional PTZ controls for compatible cameras.
+Explore optional pan, tilt and zoom controls for devices that expose those capabilities to Home Assistant.
 
-## Out of scope
+## Scope
 
-- Motion highlighting, picture-in-picture, recording, NVR and playback timelines.
-- Public default Marketplace catalog submission is not requested at this time.
+Semper Sentinel focuses on viewing cameras. Recording, playback timelines, motion highlighting, picture-in-picture and submission to the default Marketplace catalog are outside the current plan.
