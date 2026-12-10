@@ -5,7 +5,7 @@ const m=JSON.parse(fs.readFileSync('hacs.json','utf8'));
 assert.equal(m.name,'Semper Sentinel');
 const manifest=JSON.parse(fs.readFileSync('custom_components/semper_sentinel/manifest.json','utf8'));
 assert.equal(manifest.config_flow,true);
-assert.equal(manifest.version,'0.1.6');
+assert.equal(manifest.version,'0.1.7');
 const registry=new Map();
 const window={};
 class HTMLElement extends EventTarget{attachShadow(){this.shadowRoot=new EventTarget();}}
@@ -122,3 +122,16 @@ assert.equal(orderCard.drag,null);
 orderCard._click({target:{closest:()=>({dataset:{act:'down',id:'camera.d'}})}});
 assert.deepEqual(Array.from(orderCard._ordered()),['camera.b','camera.d','camera.a','camera.c']);
 console.log('Overview drag, hidden camera position, arrangement lock and shared Manager order passed');
+
+const grouped=new Card();
+grouped._hass={states:{'camera.front_live':{state:'idle',attributes:{}},'camera.front_snapshot':{state:'idle',attributes:{}}},entities:{'camera.front_live':{device_id:'front'},'camera.front_snapshot':{device_id:'front'}},devices:{front:{name:'Front'}}};
+assert.deepEqual(Array.from(grouped._cameras()),['front']);
+assert.equal(grouped._source('front','snapshot'),'camera.front_snapshot');
+assert.equal(grouped._source('front','live'),'camera.front_live');
+grouped.labels={front:{name:'Porch',category:'Exterior'}};
+assert.equal(grouped._name('front'),'Porch');
+grouped.cache.set('front',{success:Date.now()});
+grouped.p.clock='off';
+assert.equal(grouped._status('front')[0],'');
+grouped.p.clock='24';
+assert.match(grouped._status('front')[0],/^\d{2}\/\d{2}\/\d{2} \d{2}:\d{2}$/);

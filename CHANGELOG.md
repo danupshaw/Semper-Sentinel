@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7
+
+Version 0.1.7 groups camera entities by device, adds separate snapshot and live sources, shares camera names and categories, and supports six mobile columns. View controls collapse and snapshot times can use AM/PM, 24-hour time or stay hidden.
+
 ## 0.1.6
 
 Version 0.1.6 keeps the navigation in view as long camera lists scroll, shortens dropdowns and text fields, and puts each camera name on the left with Show by default on the right. Default snapshot refresh sets the interval between still images.

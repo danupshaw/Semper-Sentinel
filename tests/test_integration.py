@@ -56,7 +56,10 @@ class Lifecycle(unittest.IsolatedAsyncioTestCase):
         integration = load("__init__")
         hass = types.SimpleNamespace(data={}, http=types.SimpleNamespace(async_register_static_paths=AsyncMock()))
         entry = object()
-        self.assertTrue(await integration.async_setup(hass, {}))
+        from unittest.mock import patch
+        integration.__package__ = "test_sentinel"
+        with patch.dict(sys.modules, {"test_sentinel.catalog": types.SimpleNamespace(register=Mock())}):
+            self.assertTrue(await integration.async_setup(hass, {}))
         self.assertTrue(await integration.async_setup_entry(hass, entry))
         self.assertTrue(await integration.async_setup_entry(hass, entry))
         self.assertEqual(hass.http.async_register_static_paths.await_count, 1)

@@ -7,13 +7,16 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 DOMAIN = "semper_sentinel"
-VERSION = "0.1.6"
+VERSION = "0.1.7"
 PANEL_PATH = "semper-sentinel"
 STATIC_URL = f"/semper_sentinel_static/{VERSION}/semper-sentinel.js"
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Initialize registration state without creating devices or entities."""
+    from .catalog import register
+
+    register(hass)
     hass.data.setdefault(DOMAIN, {"static_registered": False, "panel_registered": False})
     return True
 
