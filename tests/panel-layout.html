@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0}aside{height:42px}</style>
+<aside></aside>
+<div id="host"></div>
+<script src="../custom_components/semper_sentinel/frontend/semper-sentinel.js"></script>
+<script>
+const panel=document.createElement("semper-sentinel-panel");
+host.append(panel);
+const states={};
+for(let i=0;i<45;i++)states["camera.test"+i]={state:"idle",attributes:{friendly_name:"Camera "+i}};
+panel.hass={user:{id:"layout-test"},states};
+const root=panel.shadowRoot;
+const nav=root.querySelector("nav");
+const main=root.querySelector("main");
+function check(value,message){if(!value)throw Error(message);}
+for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
+  Array.from(nav.children).find(button=>button.textContent===page).click();
+  const before=nav.getBoundingClientRect().top;
+  if(page==="Camera Manager"){
+    const content=panel.content.shadowRoot;
+    const row=content.querySelector(".camera-heading");
+    check(row.firstElementChild.className==="camera-identity","name first");
+    check(row.querySelector("label").getBoundingClientRect().left>row.getBoundingClientRect().left,"checkbox on right");
+    check(content.querySelector("select").offsetHeight<=28,"compact dropdown");
+  }
+  main.scrollTop=1800;
+  if(page==="Camera Manager"||page==="Overview")check(main.scrollTop>0,"main must own scrolling");
+  check(nav.getBoundingClientRect().top===before,"navigation moved");
+  check(document.documentElement.scrollHeight<=innerHeight+1,"outer document overflows");
+}
+document.documentElement.dataset.result="passed";
+</script>

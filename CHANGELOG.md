@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+
+Version 0.1.6 keeps the navigation in view as long camera lists scroll, shortens dropdowns and text fields, and puts each camera name on the left with Show by default on the right. Default snapshot refresh sets the interval between still images.
+
 ## 0.1.5
 
 Version 0.1.5 adds drag-to-arrange on Overview, pins navigation above every page, clarifies bulk visibility controls and reduces the height of camera search.
