@@ -2,7 +2,7 @@
 
 <img src="custom_components/semper_sentinel/brand/icon.png" alt="Semper Sentinel fox with blue binoculars" width="128" height="128">
 
-Version 0.1.3 fixes the navigation buttons and camera clicks. Select a camera to open its Home Assistant dialog. The navigation row stays beneath the header as you scroll.
+Version 0.1.4 adds Appearance with independent light and dark palettes. Search Camera Manager by name, area, category or entity ID and choose Phone, Tablet or Desktop beside each camera. Existing visibility selections carry over.
 
 A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, recording, external service, helpers, or additional entities.
 
@@ -12,7 +12,7 @@ A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, rec
 
 1. In Marketplace, open **Custom repositories**.
 2. Add `https://github.com/danupshaw/Semper-Sentinel` as an **Integration**, not a Dashboard.
-3. Download **0.1.3** (or the newest integration release) and restart Home Assistant.
+3. Download **0.1.4** (or the newest integration release) and restart Home Assistant.
 4. Open **Settings > Devices & Services > Add integration** and search for **Semper Sentinel**. Confirm setup.
 5. Open **Semper Sentinel** in your sidebar. No dashboard or YAML is required.
 
@@ -34,7 +34,8 @@ If you have not installed the old dashboard plugin, skip migration.
 - Camera discovery, snapshot wall, live focus, all-live, eco and pause modes.
 - Normal/compact layout, automatic or 1–6 columns, favorites and area/custom grouping.
 - Camera Manager: visibility defaults, rename, reorder, category, refresh intervals, focus rotation.
-- Settings: independent visibility overrides for small (under 600 CSS px), medium (600–1023 px) and large (1024 px and above) screen profiles. Use default / Always show / Always hide. New cameras inherit defaults.
+- Camera Manager includes search and per-camera screen checkboxes for phone (under 600 CSS px), tablet (600–1023 px) and desktop (1024 px and above). New cameras inherit defaults.
+- Appearance includes four palettes, separate light and dark choices, live previews and automatic switching with Home Assistant.
 - Browser-local preferences per user, origin and settings ID. No server-side sync.
 - At most two concurrent snapshot requests, retained last good images, age/error indicators and background suspension.
 - Live viewing uses HA native picture-entity card helpers if loaded, otherwise the local camera MJPEG proxy where supported. Open camera details for the native viewer if the inline stream is unavailable.

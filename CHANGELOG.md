@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+Version 0.1.4 adds Appearance with independent light and dark palettes. Search Camera Manager by name, area, category or entity ID and choose Phone, Tablet or Desktop beside each camera. Existing visibility selections carry over.
+
 ## 0.1.3
 
 Version 0.1.3 fixes the navigation buttons and camera clicks. Select a camera to open its Home Assistant dialog. The navigation row stays beneath the header as you scroll.
