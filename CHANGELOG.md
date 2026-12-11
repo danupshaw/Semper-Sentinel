@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+Version 1.2.0 adds checkbox pickers and Overview filters for zones and custom categories, combines case variants, and clarifies snapshot selection and advanced device grouping.
+
 ## 1.1.0
 
 Version 1.1.0 adds overlapping camera Zones, camera notification links with a per-camera test button, and a labeled snapshot while live video connects.

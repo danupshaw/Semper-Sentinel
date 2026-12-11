@@ -43,11 +43,16 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
   check(document.documentElement.scrollHeight<=innerHeight+1,"outer document overflows");
 }
 (async()=>{
-panel.content.labels={"camera.test0":{zones:"Interior, Basement"},"camera.test1":{zones:"Interior"}};
+panel.content.labels={"camera.test0":{zones:"Interior, Basement",category:"Security"},"camera.test1":{zones:"interior",categories:JSON.stringify(["security","Maintenance"])}};
 panel.content.activeZone="Basement";
 check(panel.content._shown().join()==="camera.test0","basement zone membership");
 panel.content.activeZone="Interior";
 check(panel.content._shown().length===2,"overlapping zone membership");
+check(panel.content._choices("zones").length===2,"merge old mixed-case zones");
+panel.content.activeCategory="maintenance";
+check(panel.content._shown().join()==="camera.test1","combine zone and category filters");
+check(panel.content._choices("categories").length===2,"legacy and multiple categories");
+panel.content.activeCategory="";
 panel.content.activeZone="";
 let sent;
 panel.content._hass.callService=async(domain,service,payload)=>{sent=payload;};
