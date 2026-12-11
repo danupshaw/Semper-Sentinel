@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2
+
+Version 1.3.2 restores compact text in mobile dropdowns so selected values fit comfortably inside the controls.
+
 ## 1.3.1
 
 Version 1.3.1 keeps the mobile panel header and navigation clear of the status bar and displays camera visibility help directly below its controls.

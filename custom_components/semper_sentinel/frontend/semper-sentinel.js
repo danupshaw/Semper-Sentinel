@@ -1,7 +1,7 @@
-// Semper Sentinel v1.3.1 — Home Assistant integration panel
+// Semper Sentinel v1.3.2 — Home Assistant integration panel
 (function sentinel(){
 "use strict";
-const VERSION="1.3.1";
+const VERSION="1.3.2";
 const THEMES=Object.freeze({
   coastal:{name:"Coastal Slate",light:["#F2F7F9","#E2EEF3","#FFFFFF","#087C9E","#183141","#B7CCD7"],dark:["#101B24","#1C303E","#263F4E","#66D4EB","#E9F3F8","#385464"]},
   forest:{name:"Forest Teal",light:["#F4F8F6","#DCEDE7","#FFFFFF","#087F7A","#18382F","#B6D0C6"],dark:["#101D1C","#203630","#29473E","#71D8C5","#E6F5ED","#406357"]},
@@ -51,7 +51,7 @@ const css=`
 .camera-heading label{display:flex;align-items:center;gap:4px;font-size:14px}
 ha-card select,ha-card input:is([type=text],[type=number],[type=search]){box-sizing:border-box;height:28px;min-height:0;line-height:1.2;padding:2px 8px}
 .manage .fields{gap:14px 12px;align-items:start}.fields label,.manage>label,.membership{display:grid;gap:6px;min-width:0;align-content:start}.manage>label input,.manage>label select{max-width:100%}.membership>button{text-align:left;overflow-wrap:anywhere}.membership-menu{position:fixed;inset:auto;margin:0;width:min(240px,calc(100vw - 16px));overflow:auto;padding:10px;border:1px solid var(--ss-line);border-radius:10px;color:inherit;background:var(--ss-palette-section,var(--card-background-color,#fff))}.membership-menu .membership-options label{display:flex;align-items:center;gap:8px;padding:5px}.membership-options input[type=checkbox]{width:auto;margin:0}.membership-menu button{min-height:0;height:auto;line-height:18px;padding:3px 9px;margin:6px 6px 0 0}.bar label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.timings,.bulk-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.timings label,.group-editor{display:grid;gap:6px}.timings input,.timings select{max-width:100%}.bulk-row{grid-template-columns:1fr 1fr auto}.bulk-row button{min-width:0;padding:4px;font-size:13px}.group-editor{margin:12px 0;max-width:42rem}.group-editor fieldset label{display:block;padding:4px}.focus .viewer{touch-action:pan-y}#bulk-help{margin:0 0 12px;padding:10px 12px;border:1px solid var(--ss-line);border-radius:10px;background:var(--ss-palette-section);font-size:14px}@media(max-width:600px){input:not([type=checkbox]),select{font-size:16px}}.guide li{margin:5px 0}
+.timings,.bulk-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.timings label,.group-editor{display:grid;gap:6px}.timings input,.timings select{max-width:100%}.bulk-row{grid-template-columns:1fr 1fr auto}.bulk-row button{min-width:0;padding:4px;font-size:13px}.group-editor{margin:12px 0;max-width:42rem}.group-editor fieldset label{display:block;padding:4px}.focus .viewer{touch-action:pan-y}#bulk-help{margin:0 0 12px;padding:10px 12px;border:1px solid var(--ss-line);border-radius:10px;background:var(--ss-palette-section);font-size:14px}@media(max-width:600px){input:not([type=checkbox]){font-size:16px}ha-card select{font-size:13px;padding-block:1px}}.guide li{margin:5px 0}
 `;
 class SemperSentinel extends HTMLElement{
  constructor(){super();this.attachShadow({mode:"open"});

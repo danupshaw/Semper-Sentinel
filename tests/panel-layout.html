@@ -43,6 +43,13 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
     const options=content.querySelector(".view-controls");
     check(!options.open,"overview controls initially collapsed");
     options.open=true;
+    if(innerWidth<=600){
+      for(const select of content.querySelectorAll("select")){
+        const style=getComputedStyle(select);
+        check(style.fontSize==="13px","compact mobile dropdown text");
+        check(parseFloat(style.lineHeight)+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)<=select.clientHeight,"selected text fits");
+      }
+    }
     const columns=options.querySelector("[data-pref=columns]");
     const maxColumns=window.innerWidth<600?3:6;
     check(columns.options.length===maxColumns+1,"column choices");
