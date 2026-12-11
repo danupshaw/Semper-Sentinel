@@ -1,4 +1,4 @@
-// Semper Sentinel v1.3.2 — Home Assistant integration panel
+// Semper Sentinel v1.4.0 — Home Assistant integration panel
 (function sentinel(){
 "use strict";
 const VERSION="1.3.2";
@@ -50,7 +50,7 @@ const css=`
 .camera-heading .camera-identity{text-align:left;border:0;background:transparent;padding:4px;min-width:0;overflow-wrap:anywhere}.camera-name{display:block;font-size:clamp(20px,2vw,26px);font-weight:700;line-height:1.2}
 .camera-heading label{display:flex;align-items:center;gap:4px;font-size:14px}
 ha-card select,ha-card input:is([type=text],[type=number],[type=search]){box-sizing:border-box;height:28px;min-height:0;line-height:1.2;padding:2px 8px}
-.manage .fields{gap:14px 12px;align-items:start}.fields label,.manage>label,.membership{display:grid;gap:6px;min-width:0;align-content:start}.manage>label input,.manage>label select{max-width:100%}.membership>button{text-align:left;overflow-wrap:anywhere}.membership-menu{position:fixed;inset:auto;margin:0;width:min(240px,calc(100vw - 16px));overflow:auto;padding:10px;border:1px solid var(--ss-line);border-radius:10px;color:inherit;background:var(--ss-palette-section,var(--card-background-color,#fff))}.membership-menu .membership-options label{display:flex;align-items:center;gap:8px;padding:5px}.membership-options input[type=checkbox]{width:auto;margin:0}.membership-menu button{min-height:0;height:auto;line-height:18px;padding:3px 9px;margin:6px 6px 0 0}.bar label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.manage .fields{gap:14px 12px;align-items:start}.fields label,.manage>label,.membership{display:grid;gap:6px;min-width:0;align-content:start}.manage>label input,.manage>label select{max-width:100%}.membership>button,.camera-heading .camera-identity{white-space:normal;height:auto;max-width:100%;overflow-wrap:anywhere}.membership>button{text-align:left;min-width:0}.membership-menu{position:fixed;inset:auto;margin:0;width:min(240px,calc(100vw - 16px));overflow:auto;padding:10px;border:1px solid var(--ss-line);border-radius:10px;color:inherit;background:var(--ss-palette-section,var(--card-background-color,#fff))}.membership-menu .membership-options label{display:flex;align-items:center;gap:8px;padding:5px}.membership-options input[type=checkbox]{width:auto;margin:0}.membership-menu button{min-height:0;height:auto;line-height:18px;padding:3px 9px;margin:6px 6px 0 0}.bar label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .timings,.bulk-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.timings label,.group-editor{display:grid;gap:6px}.timings input,.timings select{max-width:100%}.bulk-row{grid-template-columns:1fr 1fr auto}.bulk-row button{min-width:0;padding:4px;font-size:13px}.group-editor{margin:12px 0;max-width:42rem}.group-editor fieldset label{display:block;padding:4px}.focus .viewer{touch-action:pan-y}#bulk-help{margin:0 0 12px;padding:10px 12px;border:1px solid var(--ss-line);border-radius:10px;background:var(--ss-palette-section);font-size:14px}@media(max-width:600px){input:not([type=checkbox]){font-size:16px}ha-card select,ha-card .bar select{font-size:13px;line-height:16px;padding-block:1px}}.guide li{margin:5px 0}
 `;
 class SemperSentinel extends HTMLElement{
@@ -466,7 +466,7 @@ class SemperSentinel extends HTMLElement{
  }
  _guide(){return `<div class="guide">
  <h3>Pick a viewing mode</h3><ul><li><b>Snapshot</b> refreshes still images at each camera’s interval.</li><li><b>Eco</b> waits at least two minutes between automatic snapshots. Longer intervals still apply.</li><li><b>Paused</b> keeps the last images in memory and stops wall refreshes. You can still open a camera manually.</li><li><b>Focus</b> shows one featured live camera. Swipe its picture left or right or use the arrows. Set Focus rotation to switch automatically.</li><li><b>All live</b> opens live feeds for supported visible cameras.</li></ul>
- <h3>Watch and arrange cameras</h3><ul><li>Tap a tile to start the stream saved in Camera Manager. The last snapshot stays labeled while the stream connects.</li><li>Switch streams for this visit using Viewing stream. Tap the picture for the larger feed. Close or tap outside to return.</li><li>Choose Arrange cameras, drag the handles, then select Done arranging to lock the order.</li></ul>
+ <h3>Watch and arrange cameras</h3><ul><li>Tap a tile to start the stream saved in Camera Manager. The last snapshot stays labeled while the stream connects.</li><li>Switch streams for this visit using Viewing stream. Tap the picture or choose Open larger feed to inspect the video in Home Assistant. Close or tap outside to return.</li><li>Choose Arrange cameras, drag the handles, then select Done arranging to lock the order.</li></ul>
  <h3>Organize the wall</h3><ul><li><b>Zones and categories.</b> Check existing names or choose Add new in a camera’s picker, then Apply. Combine the two filters on Overview.</li><li><b>Manage a whole group.</b> Use the link at the top of Camera Manager. Choose a group to see its checked cameras. Edit its name or membership and save. To move cameras, check the members to transfer and choose a destination. Delete group removes the membership from its cameras.</li><li><b>Visibility.</b> Show by default sets the starting choice. Uncheck Phone to hide a camera only on narrow screens. Use the reset button to restore its default across screen sizes.</li><li><b>Bulk changes.</b> Search first to limit Show listed and Hide listed. An empty search includes every camera. Screen overrides take priority.</li><li><b>Favorites.</b> Star a camera and choose Favorites in the Show filter.</li></ul>
  <h3>Sources, links and status</h3><ul><li><b>Overview snapshot source</b> supplies the tile image. Open camera stream sets the initial live feed. Fix a misplaced source only if an entity appears under the wrong camera.</li><li><b>Camera links.</b> Use the link as a mobile notification destination. Choose a recipient and send a test to check access.</li><li><b>Refresh.</b> A camera interval of zero uses the default. The displayed time is the last successful fetch. Choose 12-hour, 24-hour or hidden in Appearance.</li><li><b>Still scene.</b> At least three snapshots over two minutes look alike. A quiet room can stay this way for hours.</li><li><b>Possibly frozen.</b> The scene and the source’s reported modification time both stayed the same. Open the live feed to check. Some cameras omit that time, and small movements may be missed.</li><li><b>CHECK.</b> Read the tile status for an unavailable camera, failed request or overdue snapshot. A successful fetch can still contain an older frame.</li><li><b>Storage.</b> Images stay in memory. Names, zones and categories are shared. Stream and screen choices are saved for the browser and Home Assistant user.</li></ul></div>`;}
  _render(){if(!this.shadowRoot)return;this._suspend();this.tiles.clear();const ids=this._cameras();const count=this._shown().length;this.shadowRoot.innerHTML=`<style>${css}</style><ha-card><div class="header"><img class="logo" src="/semper_sentinel_static/icon.png" alt=""><div class="grow"><h2>${esc(this.cfg.title||"Semper Sentinel")}</h2><small>${count} displayed · ${ids.length-count} hidden or filtered · ${esc(this.screen)}</small></div><small>v${VERSION}</small></div>${this.cfg.hide_tabs?"":`<div class="tabs">${TABS.map(([v,l])=>`<button data-tab="${v}" class="${this.tab===v?"active":""}">${l}</button>`).join("")}</div>`}${this.tab==="manager"?this._manager():this.tab==="settings"?this._settings():this.tab==="guide"?this._guide():this._overview()}${this.catalogError?'<p role="alert">Shared camera settings could not be loaded or saved.</p>':this.storageError?'<p class="note">Browser storage unavailable; settings may not persist.</p>':""}<div class="bottom">Semper Sentinel · Local camera viewing · No recording</div></ha-card>`;const controls=this.shadowRoot.querySelector(".view-controls");if(controls)controls.ontoggle=()=>{this.controlsOpen=controls.open;};this.shadowRoot.querySelectorAll(".tile").forEach(t=>this.tiles.set(t.dataset.id,t));if(this.tab==="manager")this._filterRows();this._applyTheme();this._updateStatus();this._resume();}
@@ -524,7 +524,7 @@ class SemperSentinel extends HTMLElement{
    const player=document.createElement("div");
    player.style.cssText="display:grid;width:100%;aspect-ratio:16/9;margin:12px 0;align-content:center";
    const details=document.createElement("button");
-   details.textContent="Camera details";
+   details.textContent="Open larger feed";
    const close=document.createElement("button");
    close.textContent="Close";
    close.autofocus=true;
@@ -585,12 +585,12 @@ class SemperSentinel extends HTMLElement{
        return;
      }
      const url=this._streamUrl(source);
-     if(!url){failed();player.textContent="Stream unavailable. Try another stream or open Camera details.";return;}
+     if(!url){failed();player.textContent="Stream unavailable. Try another stream or select Open larger feed.";return;}
      const image=document.createElement("img");
      image.style.width="100%";
      image.alt=this._name(id);
      image.onload=ready;
-     image.onerror=()=>{failed();if(current===generation)player.textContent="Stream unavailable. Try another stream or open Camera details.";};
+     image.onerror=()=>{failed();if(current===generation)player.textContent="Stream unavailable. Try another stream or select Open larger feed.";};
      player.replaceChildren(image);
      image.src=url;
    };
