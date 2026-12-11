@@ -1,7 +1,7 @@
 // Semper Sentinel v1.4.0 — Home Assistant integration panel
 (function sentinel(){
 "use strict";
-const VERSION="1.3.2";
+const VERSION="1.4.0";
 const THEMES=Object.freeze({
   coastal:{name:"Coastal Slate",light:["#F2F7F9","#E2EEF3","#FFFFFF","#087C9E","#183141","#B7CCD7"],dark:["#101B24","#1C303E","#263F4E","#66D4EB","#E9F3F8","#385464"]},
   forest:{name:"Forest Teal",light:["#F4F8F6","#DCEDE7","#FFFFFF","#087F7A","#18382F","#B6D0C6"],dark:["#101D1C","#203630","#29473E","#71D8C5","#E6F5ED","#406357"]},
