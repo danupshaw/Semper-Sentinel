@@ -22,10 +22,13 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
     const buttons=content.querySelectorAll(".bulk-row button");
     check(buttons[0].offsetTop===buttons[1].offsetTop,"bulk buttons share a row");
     const help=content.querySelector("#bulk-help");
+    main.scrollTop=40;
+    const helpScroll=main.scrollTop;
     buttons[2].click();
+    check(main.scrollTop===helpScroll,"opening help preserves scroll position");
     check(!help.hidden && help.getBoundingClientRect().top>=buttons[2].getBoundingClientRect().bottom,"help opens below its button");
     buttons[2].click();
-    check(help.hidden,"help dismisses");
+    check(help.hidden && main.scrollTop===helpScroll,"help dismisses without moving the camera list");
     const times=content.querySelectorAll(".timings label");
     check(times[0].offsetTop===times[1].offsetTop,"timing controls share a row");
     content.querySelector("[data-group-jump]").click();
@@ -37,6 +40,14 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
     check(row.firstElementChild.className==="camera-identity","name first");
     check(row.querySelector("label").getBoundingClientRect().left>row.getBoundingClientRect().left,"checkbox on right");
     check(content.querySelector("select").offsetHeight<=28,"compact dropdown");
+    row.firstElementChild.click();
+    const identity=content.querySelector(".camera-identity");
+    identity.querySelector(".camera-name").textContent="North driveway camera with a long display name ".repeat(4);
+    const picker=content.querySelector(".membership>button");
+    picker.textContent="Basement, Interior, Security lighting and cameras, ".repeat(6);
+    for(const control of [identity,picker]){
+      check(control.scrollWidth<=control.clientWidth+1 && control.scrollHeight<=control.clientHeight+1,"long names and memberships wrap inside controls");
+    }
   }
   if(page==="Overview"){
     const content=panel.content.shadowRoot;

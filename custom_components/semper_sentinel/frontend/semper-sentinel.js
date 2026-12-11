@@ -1,4 +1,4 @@
-// Semper Sentinel v1.3.2 — Home Assistant integration panel
+// Semper Sentinel v1.4.0 — Home Assistant integration panel
 (function sentinel(){
 "use strict";
 const VERSION="1.3.2";
@@ -50,7 +50,7 @@ const css=`
 .camera-heading .camera-identity{text-align:left;border:0;background:transparent;padding:4px;min-width:0;overflow-wrap:anywhere}.camera-name{display:block;font-size:clamp(20px,2vw,26px);font-weight:700;line-height:1.2}
 .camera-heading label{display:flex;align-items:center;gap:4px;font-size:14px}
 ha-card select,ha-card input:is([type=text],[type=number],[type=search]){box-sizing:border-box;height:28px;min-height:0;line-height:1.2;padding:2px 8px}
-.manage .fields{gap:14px 12px;align-items:start}.fields label,.manage>label,.membership{display:grid;gap:6px;min-width:0;align-content:start}.manage>label input,.manage>label select{max-width:100%}.membership>button{text-align:left;overflow-wrap:anywhere}.membership-menu{position:fixed;inset:auto;margin:0;width:min(240px,calc(100vw - 16px));overflow:auto;padding:10px;border:1px solid var(--ss-line);border-radius:10px;color:inherit;background:var(--ss-palette-section,var(--card-background-color,#fff))}.membership-menu .membership-options label{display:flex;align-items:center;gap:8px;padding:5px}.membership-options input[type=checkbox]{width:auto;margin:0}.membership-menu button{min-height:0;height:auto;line-height:18px;padding:3px 9px;margin:6px 6px 0 0}.bar label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.manage .fields{gap:14px 12px;align-items:start}.fields label,.manage>label,.membership{display:grid;gap:6px;min-width:0;align-content:start}.manage>label input,.manage>label select{max-width:100%}.membership>button,.camera-heading .camera-identity{white-space:normal;height:auto;max-width:100%;overflow-wrap:anywhere}.membership>button{text-align:left;min-width:0}.membership-menu{position:fixed;inset:auto;margin:0;width:min(240px,calc(100vw - 16px));overflow:auto;padding:10px;border:1px solid var(--ss-line);border-radius:10px;color:inherit;background:var(--ss-palette-section,var(--card-background-color,#fff))}.membership-menu .membership-options label{display:flex;align-items:center;gap:8px;padding:5px}.membership-options input[type=checkbox]{width:auto;margin:0}.membership-menu button{min-height:0;height:auto;line-height:18px;padding:3px 9px;margin:6px 6px 0 0}.bar label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .timings,.bulk-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.timings label,.group-editor{display:grid;gap:6px}.timings input,.timings select{max-width:100%}.bulk-row{grid-template-columns:1fr 1fr auto}.bulk-row button{min-width:0;padding:4px;font-size:13px}.group-editor{margin:12px 0;max-width:42rem}.group-editor fieldset label{display:block;padding:4px}.focus .viewer{touch-action:pan-y}#bulk-help{margin:0 0 12px;padding:10px 12px;border:1px solid var(--ss-line);border-radius:10px;background:var(--ss-palette-section);font-size:14px}@media(max-width:600px){input:not([type=checkbox]){font-size:16px}ha-card select,ha-card .bar select{font-size:13px;line-height:16px;padding-block:1px}}.guide li{margin:5px 0}
 `;
 class SemperSentinel extends HTMLElement{
@@ -242,11 +242,42 @@ class SemperSentinel extends HTMLElement{
  _tick(){if(!this._canRun())return;this._updateStatus();const ids=this._shown();if(!this.arranging&&this.p.rotation>0&&this.p.mode==="focus"&&ids.length>1&&Date.now()-this._lastRotation>=this.p.rotation*1000){this._lastRotation=Date.now();this.focusId=ids[(ids.indexOf(this.focusId)+1)%ids.length];this._render();return;}if(this.p.mode==="paused")return;for(const id of ids){const v=this.cache.get(id);if(!this.pending.has(id)&&!this.activeRequests.has(id)&&(!v?.attempt||Date.now()-v.attempt>=this._interval(id)*1000))this._enqueue(id);}this._pump();}
  _enqueue(id){if(this.pending.has(id)||this.activeRequests.has(id))return;this.pending.add(id);this.queue.push(id);}
  _pump(){if(!this._canRun())return;while(this.activeRequests.size<2&&this.queue.length){const id=this.queue.shift();this.pending.delete(id);if(!this._shown().includes(id))continue;this._snapshot(id);}}
+ // Keep a small visual sample per camera, in memory only.
+ _observeFrame(image,source,modified,old,now,interval){
+   try{
+     const canvas=document.createElement("canvas");
+     canvas.width=32;
+     canvas.height=18;
+     const ctx=canvas.getContext("2d");
+     ctx.drawImage(image,0,0,canvas.width,canvas.height);
+     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+     const previous=old.observation;
+     const sameSource=previous?.source===source && !old.error && now-old.success<=Math.max(30000,2*interval*1000);
+     const timestamp=Date.parse(modified);
+     let similar=false;
+     if(sameSource){
+       let changed=0;
+       for(let i=0;i<pixels.length;i+=4){
+         if([0,1,2].some(c=>Math.abs(pixels[i+c]-previous.pixels[i+c])>10))changed++;
+       }
+       similar=changed<=2;
+     }
+     const start=similar?previous.start:now;
+     const count=similar?previous.count+1:1;
+     const repeated=similar && Number.isFinite(timestamp) && timestamp===previous.timestamp;
+     const repeatedSince=repeated?previous.repeatedSince:now;
+     const repeats=repeated?previous.repeats+1:1;
+     let label="";
+     if(count>=3 && now-start>=120000)label="Still scene";
+     if(repeats>=3 && now-repeatedSince>=120000)label="Possibly frozen";
+     return {source,pixels:similar?previous.pixels:pixels,start,count,timestamp,repeatedSince,repeats,label};
+   }catch{return null;} // Sampling is optional. A decoded snapshot is still usable.
+ }
  async _snapshot(id){const old=this.cache.get(id)||{};const h=this._hass;const source=this._source(id,"snapshot");const state=h?.states[source];const controller=new AbortController();this.activeRequests.set(id,controller);this.cache.set(id,{...old,attempt:Date.now()});let timeout=setTimeout(()=>controller.abort("timeout"),12000);try{
  if(!state||["unavailable","unknown"].includes(state.state))throw Error("Unavailable");
  const picture=state.attributes.entity_picture;let u=new URL(picture||("/api/camera_proxy/"+encodeURIComponent(source)),location.origin);if(u.origin!==location.origin||!u.pathname.startsWith("/api/"))throw Error("Unsupported camera picture URL");u.searchParams.set("_ss",String(Date.now()));
  const headers={};if(!picture&&h.auth?.data?.access_token)headers.Authorization="Bearer "+h.auth.data.access_token;
- const response=await fetch(u,{headers,cache:"no-store",credentials:"same-origin",signal:controller.signal});if(!response.ok)throw Error("HTTP "+response.status);const blob=await response.blob();if(!blob.type.startsWith("image/")||!blob.size)throw Error("No image received");if(controller.signal.aborted||!this._canRun())return;const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();}catch(e){URL.revokeObjectURL(url);throw Error("Image decode failed");}if(controller.signal.aborted||!this._canRun()){URL.revokeObjectURL(url);return;}this.cache.set(id,{url,attempt:Date.now(),success:Date.now(),error:null});this._updateTile(id);if(old.url)URL.revokeObjectURL(old.url);
+ const response=await fetch(u,{headers,cache:"no-store",credentials:"same-origin",signal:controller.signal});if(!response.ok)throw Error("HTTP "+response.status);const blob=await response.blob();if(!blob.type.startsWith("image/")||!blob.size)throw Error("No image received");if(controller.signal.aborted||!this._canRun())return;const url=URL.createObjectURL(blob);const img=new Image();try{img.src=url;await img.decode();}catch(e){URL.revokeObjectURL(url);throw Error("Image decode failed");}if(controller.signal.aborted||!this._canRun()){URL.revokeObjectURL(url);return;}const now=Date.now();const observation=this._observeFrame(img,source,response.headers.get("Last-Modified"),old,now,this._interval(id));this.cache.set(id,{url,observation,attempt:now,success:now,error:null});this._updateTile(id);if(old.url)URL.revokeObjectURL(old.url);
  }catch(e){if(this._canRun()&&controller.signal.reason!=="suspend")this.cache.set(id,{...old,attempt:Date.now(),error:controller.signal.aborted?"Request timed out":String(e.message||e)});}
  finally{clearTimeout(timeout);this.activeRequests.delete(id);this._updateTile(id);setTimeout(()=>this._pump(),200);}}
  _refresh(){if(this.p.mode==="paused")return;for(const id of this._shown())this._enqueue(id);this._pump();}
@@ -254,7 +285,9 @@ class SemperSentinel extends HTMLElement{
  const date=stamp.toLocaleDateString("en-GB",{day:"2-digit",month:"2-digit",year:"2-digit"});
  const time=stamp.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hourCycle:this.p.clock==="24"?"h23":"h12"});
  const stale=this.p.mode!=="paused"&&age>Math.max(30,this._interval(id)*2);
- return [[stale?"Stale":"",this.p.clock==="off"?"":date+" "+time].filter(Boolean).join(" · "),stale];}
+ const observation=v.observation;
+ const scene=this.p.mode!=="paused" && this.p.mode!=="live" && observation?.source===this._source(id,"snapshot")?observation.label:"";
+ return [[stale?"Stale":scene,this.p.clock==="off"?"":date+" "+time].filter(Boolean).join(" · "),stale || scene==="Possibly frozen"];}
 
  _updateTile(id){const v=this.cache.get(id);const [status,bad]=this._status(id);const t=this.tiles.get(id);if(!t)return;const img=t.querySelector("img");if(v?.url&&img){if(img.getAttribute("src")!==v.url)img.src=v.url;img.hidden=false;}const label=t.querySelector(".status");if(label){if(label.textContent!==status)label.textContent=status;label.title=status;}const chip=t.querySelector(".chip");if(chip){chip.classList.toggle("warn",bad);chip.title=status;chip.textContent=this.p.mode==="live"&&this.liveCards.has(id)?"LIVE":bad?"CHECK":this.p.mode==="paused"?"PAUSED":"SNAPSHOT";}}
  _updateStatus(){if(!this.tiles)return;for(const id of this.tiles.keys())this._updateTile(id);}
@@ -433,9 +466,9 @@ class SemperSentinel extends HTMLElement{
  }
  _guide(){return `<div class="guide">
  <h3>Pick a viewing mode</h3><ul><li><b>Snapshot</b> refreshes still images at each camera’s interval.</li><li><b>Eco</b> waits at least two minutes between automatic snapshots. Longer intervals still apply.</li><li><b>Paused</b> keeps the last images in memory and stops wall refreshes. You can still open a camera manually.</li><li><b>Focus</b> shows one featured live camera. Swipe its picture left or right or use the arrows. Set Focus rotation to switch automatically.</li><li><b>All live</b> opens live feeds for supported visible cameras.</li></ul>
- <h3>Watch and arrange cameras</h3><ul><li>Tap a tile to start the stream saved in Camera Manager. The last snapshot stays labeled while the stream connects.</li><li>Switch streams for this visit using Viewing stream. Tap the picture for the larger feed. Close or tap outside to return.</li><li>Choose Arrange cameras, drag the handles, then select Done arranging to lock the order.</li></ul>
+ <h3>Watch and arrange cameras</h3><ul><li>Tap a tile to start the stream saved in Camera Manager. The last snapshot stays labeled while the stream connects.</li><li>Switch streams for this visit using Viewing stream. Tap the picture or choose Open larger feed to inspect the video in Home Assistant. Close or tap outside to return.</li><li>Choose Arrange cameras, drag the handles, then select Done arranging to lock the order.</li></ul>
  <h3>Organize the wall</h3><ul><li><b>Zones and categories.</b> Check existing names or choose Add new in a camera’s picker, then Apply. Combine the two filters on Overview.</li><li><b>Manage a whole group.</b> Use the link at the top of Camera Manager. Choose a group to see its checked cameras. Edit its name or membership and save. To move cameras, check the members to transfer and choose a destination. Delete group removes the membership from its cameras.</li><li><b>Visibility.</b> Show by default sets the starting choice. Uncheck Phone to hide a camera only on narrow screens. Use the reset button to restore its default across screen sizes.</li><li><b>Bulk changes.</b> Search first to limit Show listed and Hide listed. An empty search includes every camera. Screen overrides take priority.</li><li><b>Favorites.</b> Star a camera and choose Favorites in the Show filter.</li></ul>
- <h3>Sources, links and status</h3><ul><li><b>Overview snapshot source</b> supplies the tile image. Open camera stream sets the initial live feed. Fix a misplaced source only if an entity appears under the wrong camera.</li><li><b>Camera links.</b> Use the link as a mobile notification destination. Choose a recipient and send a test to check access.</li><li><b>Refresh.</b> A camera interval of zero uses the default. The displayed time is the last successful fetch. Choose 12-hour, 24-hour or hidden in Appearance.</li><li><b>CHECK.</b> Read the tile status for an unavailable camera, failed request or overdue snapshot. A successful fetch can still contain an older frame.</li><li><b>Storage.</b> Images stay in memory. Names, zones and categories are shared. Stream and screen choices are saved for the browser and Home Assistant user.</li></ul></div>`;}
+ <h3>Sources, links and status</h3><ul><li><b>Overview snapshot source</b> supplies the tile image. Open camera stream sets the initial live feed. Fix a misplaced source only if an entity appears under the wrong camera.</li><li><b>Camera links.</b> Use the link as a mobile notification destination. Choose a recipient and send a test to check access.</li><li><b>Refresh.</b> A camera interval of zero uses the default. The displayed time is the last successful fetch. Choose 12-hour, 24-hour or hidden in Appearance.</li><li><b>Still scene.</b> At least three snapshots over two minutes look alike. A quiet room can stay this way for hours.</li><li><b>Possibly frozen.</b> The scene and the source’s reported modification time both stayed the same. Open the live feed to check. Some cameras omit that time, and small movements may be missed.</li><li><b>CHECK.</b> Read the tile status for an unavailable camera, failed request or overdue snapshot. A successful fetch can still contain an older frame.</li><li><b>Storage.</b> Images stay in memory. Names, zones and categories are shared. Stream and screen choices are saved for the browser and Home Assistant user.</li></ul></div>`;}
  _render(){if(!this.shadowRoot)return;this._suspend();this.tiles.clear();const ids=this._cameras();const count=this._shown().length;this.shadowRoot.innerHTML=`<style>${css}</style><ha-card><div class="header"><img class="logo" src="/semper_sentinel_static/icon.png" alt=""><div class="grow"><h2>${esc(this.cfg.title||"Semper Sentinel")}</h2><small>${count} displayed · ${ids.length-count} hidden or filtered · ${esc(this.screen)}</small></div><small>v${VERSION}</small></div>${this.cfg.hide_tabs?"":`<div class="tabs">${TABS.map(([v,l])=>`<button data-tab="${v}" class="${this.tab===v?"active":""}">${l}</button>`).join("")}</div>`}${this.tab==="manager"?this._manager():this.tab==="settings"?this._settings():this.tab==="guide"?this._guide():this._overview()}${this.catalogError?'<p role="alert">Shared camera settings could not be loaded or saved.</p>':this.storageError?'<p class="note">Browser storage unavailable; settings may not persist.</p>':""}<div class="bottom">Semper Sentinel · Local camera viewing · No recording</div></ha-card>`;const controls=this.shadowRoot.querySelector(".view-controls");if(controls)controls.ontoggle=()=>{this.controlsOpen=controls.open;};this.shadowRoot.querySelectorAll(".tile").forEach(t=>this.tiles.set(t.dataset.id,t));if(this.tab==="manager")this._filterRows();this._applyTheme();this._updateStatus();this._resume();}
  _click(e){if(e.target.hasAttribute?.("data-group-jump")){e.preventDefault();const box=this.shadowRoot.querySelector("#group-manager");box.open=true;const pane=this.closest("main");if(pane)pane.scrollTop+=box.getBoundingClientRect().top-pane.getBoundingClientRect().top;else box.scrollIntoView({block:"nearest"});box.querySelector("summary").focus({preventScroll:true});return;}const b=e.target.closest?.("button");
  if(!b){const tile=e.target.closest?.(".tile");if(tile&&!this.arranging)this._openViewer(tile.dataset.id);return;}const a=b.dataset.act,id=b.dataset.id;if(b.dataset.tab){this._switchTab(b.dataset.tab);return;}if(a==="bulk-help"){const help=this.shadowRoot.querySelector("#bulk-help");help.hidden=!help.hidden;b.setAttribute("aria-expanded",String(!help.hidden));return;}if(a?.startsWith("group-")){this._groupAction(a);return;}if(a==="membership-menu"){
@@ -491,7 +524,7 @@ class SemperSentinel extends HTMLElement{
    const player=document.createElement("div");
    player.style.cssText="display:grid;width:100%;aspect-ratio:16/9;margin:12px 0;align-content:center";
    const details=document.createElement("button");
-   details.textContent="Camera details";
+   details.textContent="Open larger feed";
    const close=document.createElement("button");
    close.textContent="Close";
    close.autofocus=true;
@@ -552,12 +585,12 @@ class SemperSentinel extends HTMLElement{
        return;
      }
      const url=this._streamUrl(source);
-     if(!url){failed();player.textContent="Stream unavailable. Try another stream or open Camera details.";return;}
+     if(!url){failed();player.textContent="Stream unavailable. Try another stream or select Open larger feed.";return;}
      const image=document.createElement("img");
      image.style.width="100%";
      image.alt=this._name(id);
      image.onload=ready;
-     image.onerror=()=>{failed();if(current===generation)player.textContent="Stream unavailable. Try another stream or open Camera details.";};
+     image.onerror=()=>{failed();if(current===generation)player.textContent="Stream unavailable. Try another stream or select Open larger feed.";};
      player.replaceChildren(image);
      image.src=url;
    };

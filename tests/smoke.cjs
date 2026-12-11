@@ -5,7 +5,7 @@ const m=JSON.parse(fs.readFileSync('hacs.json','utf8'));
 assert.equal(m.name,'Semper Sentinel');
 const manifest=JSON.parse(fs.readFileSync('custom_components/semper_sentinel/manifest.json','utf8'));
 assert.equal(manifest.config_flow,true);
-assert.equal(manifest.version,'1.3.2');
+assert.equal(manifest.version,'1.4.0');
 const registry=new Map();
 const window={};
 class HTMLElement extends EventTarget{attachShadow(){this.shadowRoot=new EventTarget();}}
@@ -150,3 +150,33 @@ const aliasCamera=new Card();
 aliasCamera._hass={states:{'camera.entry_hd':{attributes:{friendly_name:'Entry HD (CamI1)'}},'camera.cami1snapshot':{attributes:{friendly_name:'CamI1Snapshot'}}},entities:{'camera.entry_hd':{device_id:'device-key'}},devices:{'device-key':{name:'Entry'}}};
 assert.deepEqual(Array.from(aliasCamera._cameras()),['device-key']);
 assert.equal(aliasCamera._sourceLabel('device-key'),'Entry HD (CamI1)');
+
+// The sampler compares decoded pixels and optional response metadata.
+const sampleCard=new Card();
+let shade=80;
+context.document={createElement:()=>({getContext:()=>({
+  drawImage(){},
+  getImageData:()=>({data:new Uint8ClampedArray(32*18*4).fill(shade)})
+})})};
+const fixed='Fri, 11 Dec 2026 15:00:00 GMT';
+let sample={};
+function observe(now,modified,source='camera.test'){
+  const observation=sampleCard._observeFrame({},source,modified,sample,now,60);
+  sample={observation,success:now};
+  return observation.label;
+}
+assert.equal(observe(0,null),'');
+assert.equal(observe(60000,null),'');
+assert.equal(observe(120000,null),'Still scene');
+assert.equal(observe(180000,fixed),'Still scene');
+assert.equal(observe(240000,fixed),'Still scene');
+assert.equal(observe(300000,fixed),'Possibly frozen');
+assert.equal(observe(360000,'Fri, 11 Dec 2026 15:06:00 GMT'),'Still scene');
+shade=200;
+assert.equal(observe(420000,fixed),'');
+assert.equal(observe(480000,fixed,'camera.other'),'');
+assert.equal(observe(700000,fixed,'camera.other'),'');
+sample.error='HTTP 500';
+assert.equal(observe(760000,fixed,'camera.other'),'');
+assert.equal(sample.observation.count,1);
+console.log('Still scenes, repeated and advancing timestamps, movement, source changes, gaps and recovery passed');

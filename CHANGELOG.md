@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+Version 1.4.0 adds Still scene and Possibly frozen snapshot indicators, labels the viewer button “Open larger feed”, and improves wrapping for long camera names and zone selections.
+
 ## 1.3.2
 
 Version 1.3.2 restores compact text in mobile dropdowns so selected values fit comfortably inside the controls.
