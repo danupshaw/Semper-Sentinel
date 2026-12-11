@@ -10,12 +10,7 @@ Validate the still-scene indicator and possible-freeze warning against stationar
 
 ## Design review and refinement
 
-Review everyday tasks on phone, tablet and desktop to identify where the layout or controls feel cumbersome. Initial review findings from the panel and the phone layouts:
-
-- Overview already gives each tile a short status line. Use that space for scene diagnostics so a quiet camera does not acquire another badge.
-- Camera Manager hides bulk visibility help until requested. Keep the help next to its controls and check that expanding it preserves the scroll position on touch devices.
-- The viewer’s “Camera details” button and tapping the picture both open the larger native feed. Consider labeling the button “Open larger feed” so the destination is clear before tapping.
-- On tablets and desktops, check whether long camera names and multi-zone selections wrap cleanly alongside the timing and visibility controls.
+The 1.4.0 review covered snapshot status, inline visibility help, the larger-feed button and long camera names and zone selections. Continue checking these layouts in the native Home Assistant app.
 
 ## Later · Camera movement
 
