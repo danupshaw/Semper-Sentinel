@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'custom_components/semper_sentinel/manifest.json'
+      - 'custom_components/semper_sentinel/frontend/semper-sentinel.js'
   workflow_dispatch:
     inputs:
       publish:
