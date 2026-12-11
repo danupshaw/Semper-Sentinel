@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+Version 1.2.1 puts zone and category checkboxes in compact dropdown menus with an Add new option, improves field spacing and explains how to fix misplaced camera sources.
+
 ## 1.2.0
 
 Version 1.2.0 adds checkbox pickers and Overview filters for zones and custom categories, combines case variants, and clarifies snapshot selection and advanced device grouping.

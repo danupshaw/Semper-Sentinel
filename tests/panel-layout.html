@@ -44,6 +44,25 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
 }
 (async()=>{
 panel.content.labels={"camera.test0":{zones:"Interior, Basement",category:"Security"},"camera.test1":{zones:"interior",categories:JSON.stringify(["security","Maintenance"])}};
+const pickerTest=document.createElement("div");
+panel.content.shadowRoot.append(pickerTest);
+pickerTest.innerHTML=panel.content._picker("camera.test0","zones");
+const trigger=pickerTest.querySelector("[popovertarget]");
+trigger.click();
+const menu=pickerTest.querySelector("[popover]");
+check(menu.matches(":popover-open"),"zone dropdown opens");
+window.prompt=()=>"Garage";
+menu.querySelector("[data-act=new-membership]").click();
+check([...menu.querySelectorAll("input:checked")].some(el=>el.value==="Garage"),"new zone selected in dropdown");
+const originalShare=panel.content._share;
+panel.content._share=(id,field,value)=>{panel.content.labels[id][field]=value;};
+menu.querySelector("[data-act=save-membership]").click();
+check(panel.content._choices("zones").includes("Garage"),"new zone available");
+menu.querySelector('input[value=Garage]').checked=false;
+menu.querySelector("[data-act=save-membership]").click();
+check(!panel.content._choices("zones").includes("Garage"),"last removal drops choice");
+panel.content._share=originalShare;
+pickerTest.remove();
 panel.content.activeZone="Basement";
 check(panel.content._shown().join()==="camera.test0","basement zone membership");
 panel.content.activeZone="Interior";

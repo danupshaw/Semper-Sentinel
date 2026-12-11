@@ -1,7 +1,7 @@
 {
   "domain": "semper_sentinel",
   "name": "Semper Sentinel",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "documentation": "https://github.com/danupshaw/Semper-Sentinel",
   "issue_tracker": "https://github.com/danupshaw/Semper-Sentinel/issues",
   "dependencies": [
