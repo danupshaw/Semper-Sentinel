@@ -1,7 +1,6 @@
 {
   "domain": "semper_sentinel",
   "name": "Semper Sentinel",
-  "version": "1.3.2",
   "documentation": "https://github.com/danupshaw/Semper-Sentinel",
   "issue_tracker": "https://github.com/danupshaw/Semper-Sentinel/issues",
   "dependencies": [
@@ -15,5 +14,6 @@
   "codeowners": [
     "@danupshaw"
   ],
-  "integration_type": "service"
+  "integration_type": "service",
+  "version": "1.3.2"
 }
