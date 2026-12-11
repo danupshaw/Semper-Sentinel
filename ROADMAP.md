@@ -8,6 +8,10 @@ Verify upgrades from earlier installs, including the original dashboard plugin. 
 
 Investigate how to distinguish a camera that stopped sending fresh frames from a camera watching a still scene. Review detection limits and false alarms before deciding when the viewer should warn users.
 
+## Design review and refinement
+
+Review everyday tasks on phone, tablet and desktop to identify where the layout or controls feel cumbersome. Discuss specific changes before choosing a design or release target.
+
 ## Later · Camera movement
 
 Explore optional pan, tilt and zoom controls for devices that expose those capabilities to Home Assistant.
