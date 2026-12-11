@@ -47,7 +47,11 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
       for(const select of content.querySelectorAll("select")){
         const style=getComputedStyle(select);
         check(style.fontSize==="13px","compact mobile dropdown text");
-        check(parseFloat(style.lineHeight)+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)<=select.clientHeight,"selected text fits");
+        const context=document.createElement("canvas").getContext("2d");
+        context.font=style.fontSize+" "+style.fontFamily;
+        const glyph=context.measureText(select.selectedOptions[0].textContent);
+        const available=select.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+        check(glyph.actualBoundingBoxAscent+glyph.actualBoundingBoxDescent<=available,"selected text fits");
       }
     }
     const columns=options.querySelector("[data-pref=columns]");
