@@ -46,7 +46,7 @@ If you have not installed the old dashboard plugin, skip migration.
 
 ## Limitations
 
-Initial integration release; real HA installation and live camera testing are still required. Native live helpers may not be present on a freshly loaded standalone panel; camera proxy compatibility and fullscreen vary by camera/browser. MJPEG fallback may not provide audio or the same quality as native HLS/WebRTC. Snapshot age reflects fetch success, not frame capture time. Frozen-frame investigation is scheduled for 0.2.0. PTZ is deferred until after 1.0.0. Motion highlighting and picture-in-picture are out of scope.
+Initial integration release; real HA installation and live camera testing are still required. Native live helpers may not be present on a freshly loaded standalone panel; camera proxy compatibility and fullscreen vary by camera/browser. MJPEG fallback may not provide audio or the same quality as native HLS/WebRTC. Snapshot age reflects fetch success, not frame capture time. Snapshot diagnostics compare small image samples. A still scene is informational. A possible freeze also requires a repeated source modification time. Open the live feed to investigate. PTZ is deferred until after 1.0.0. Motion highlighting and picture-in-picture are out of scope.
 
 ## Development
 
