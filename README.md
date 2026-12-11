@@ -2,7 +2,7 @@
 
 <img src="custom_components/semper_sentinel/brand/icon.png" alt="Semper Sentinel fox with blue binoculars" width="128" height="128">
 
-Version 1.3.0 adds a shared zone and category manager, swipe navigation in Focus mode, compact mobile controls and a task-based User Guide.
+Version 1.3.1 keeps the mobile panel header and navigation clear of the status bar and displays camera visibility help directly below its controls.
 
 Semper Sentinel deliberately offers fewer features than Frigate to keep its footprint light. It focuses on viewing the cameras already in Home Assistant.
 
@@ -14,7 +14,7 @@ A snapshot-first, local camera viewing dashboard for Home Assistant. No NVR, rec
 
 1. In Marketplace, open **Custom repositories**.
 2. Add `https://github.com/danupshaw/Semper-Sentinel` as an **Integration**, not a Dashboard.
-3. Download **1.3.0** (or the newest integration release) and restart Home Assistant.
+3. Download **1.3.1** (or the newest integration release) and restart Home Assistant.
 4. Open **Settings > Devices & Services > Add integration** and search for **Semper Sentinel**. Confirm setup.
 5. Open **Semper Sentinel** in your sidebar. No dashboard or YAML is required.
 

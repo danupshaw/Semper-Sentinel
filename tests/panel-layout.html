@@ -21,10 +21,16 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
     const content=panel.content.shadowRoot;
     const buttons=content.querySelectorAll(".bulk-row button");
     check(buttons[0].offsetTop===buttons[1].offsetTop,"bulk buttons share a row");
+    const help=content.querySelector("#bulk-help");
+    buttons[2].click();
+    check(!help.hidden && help.getBoundingClientRect().top>=buttons[2].getBoundingClientRect().bottom,"help opens below its button");
+    buttons[2].click();
+    check(help.hidden,"help dismisses");
     const times=content.querySelectorAll(".timings label");
     check(times[0].offsetTop===times[1].offsetTop,"timing controls share a row");
     content.querySelector("[data-group-jump]").click();
     const groups=content.querySelector("#group-manager");
+    check(nav.getBoundingClientRect().top===before && window.scrollY===0,"jump scrolls only camera list");
     check(groups.open && groups.querySelectorAll("[data-member]").length===45,"jump opens membership editor");
     groups.open=false;
     const row=content.querySelector(".camera-heading");

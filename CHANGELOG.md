@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+Version 1.3.1 keeps the mobile panel header and navigation clear of the status bar and displays camera visibility help directly below its controls.
+
 ## 1.3.0
 
 Version 1.3.0 adds a shared zone and category manager, swipe navigation in Focus mode, compact mobile controls and a task-based User Guide.
