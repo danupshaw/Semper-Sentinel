@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+Version 1.1.0 adds overlapping camera Zones, camera notification links with a per-camera test button, and a labeled snapshot while live video connects.
+
 ## 1.0.1
 
 Version 1.0.1 makes the video surface a dedicated tap target. Tapping it opens Camera details for the stream currently selected in the viewer.

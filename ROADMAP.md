@@ -16,6 +16,14 @@ Review everyday tasks on phone, tablet and desktop to identify where the layout 
 
 Explore optional pan, tilt and zoom controls for devices that expose those capabilities to Home Assistant.
 
+## Planned · Pinch to zoom
+
+Explore digital zoom and panning in the larger feed while preserving tap-to-expand in the viewer.
+
+## Distant idea · Activity-triggered live tiles
+
+Revisit optional sensor-triggered live viewing only if demand warrants it.
+
 ## Scope
 
 Semper Sentinel focuses on viewing cameras. Recording, playback timelines, motion highlighting, picture-in-picture and submission to the default Marketplace catalog are outside the current plan.
