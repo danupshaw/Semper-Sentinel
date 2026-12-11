@@ -19,6 +19,14 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
   const before=nav.getBoundingClientRect().top;
   if(page==="Camera Manager"){
     const content=panel.content.shadowRoot;
+    const buttons=content.querySelectorAll(".bulk-row button");
+    check(buttons[0].offsetTop===buttons[1].offsetTop,"bulk buttons share a row");
+    const times=content.querySelectorAll(".timings label");
+    check(times[0].offsetTop===times[1].offsetTop,"timing controls share a row");
+    content.querySelector("[data-group-jump]").click();
+    const groups=content.querySelector("#group-manager");
+    check(groups.open && groups.querySelectorAll("[data-member]").length===45,"jump opens membership editor");
+    groups.open=false;
     const row=content.querySelector(".camera-heading");
     check(row.firstElementChild.className==="camera-identity","name first");
     check(row.querySelector("label").getBoundingClientRect().left>row.getBoundingClientRect().left,"checkbox on right");

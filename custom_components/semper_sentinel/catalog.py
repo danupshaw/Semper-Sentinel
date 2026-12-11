@@ -39,6 +39,34 @@ def write_label(hass, connection, msg):
     hass.bus.async_fire("semper_sentinel_labels_updated")
 
 
+@websocket_api.websocket_command({
+    vol.Required("type"): DOMAIN + "/memberships",
+    vol.Required("field"): vol.In(("zones", "categories")),
+    vol.Required("changes"): {str: {vol.Required("before"): vol.Any(None, str),
+                                    vol.Required("after"): vol.All(str, vol.Length(max=255))}},
+})
+@websocket_api.require_admin
+@callback
+def update_memberships(hass, connection, msg):
+    entries = hass.config_entries.async_entries(DOMAIN)
+    if not entries:
+        connection.send_error(msg["id"], "not_found", "Integration is not configured")
+        return
+    entry = entries[0]
+    labels = dict(entry.options.get("labels", {}))
+    field = msg["field"]
+    for key, change in msg["changes"].items():
+        record = labels.get(key, {})
+        if record.get(field) != change["before"]:
+            connection.send_error(msg["id"], "conflict", "Membership changed. Reopen the manager and try again.")
+            return
+        labels[key] = {**record, field: change["after"]}
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "labels": labels})
+    connection.send_result(msg["id"], labels)
+    hass.bus.async_fire("semper_sentinel_labels_updated")
+
+
 def register(hass):
+    websocket_api.async_register_command(hass, update_memberships)
     websocket_api.async_register_command(hass, read_catalog)
     websocket_api.async_register_command(hass, write_label)
