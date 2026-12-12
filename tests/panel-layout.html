@@ -5,6 +5,8 @@
 <div id="host"></div>
 <script src="../custom_components/semper_sentinel/frontend/semper-sentinel.js"></script>
 <script>
+window.addEventListener("error",e=>{document.body.dataset.error=e.message;});
+window.addEventListener("unhandledrejection",e=>{document.body.dataset.error=String(e.reason);});
 const panel=document.createElement("semper-sentinel-panel");
 host.append(panel);
 const states={};
@@ -36,7 +38,15 @@ for(const page of ["Overview","Camera Manager","Appearance","User Guide"]){
     check(nav.getBoundingClientRect().top===before && window.scrollY===0,"jump scrolls only camera list");
     check(groups.open && groups.querySelectorAll("[data-member]").length===45,"jump opens membership editor");
     groups.open=false;
-    const row=content.querySelector(".camera-heading");
+    const apply=content.querySelector("[data-act=apply-visibility]");
+    check(apply.disabled,"bulk apply starts disabled");
+    check(content.querySelector("[data-search-count]").textContent==="45 of 45 cameras listed","listed count");
+    let row=content.querySelector(".camera-heading");
+    const star=row.querySelector("[data-act=favorite]");
+    check(!!star,"favorite accessible collapsed");
+    star.click();
+    check(!panel.content.expanded.size,"favorite keeps card collapsed");
+    row=content.querySelector(".camera-heading");
     check(row.firstElementChild.className==="camera-identity","name first");
     check(row.querySelector("label").getBoundingClientRect().left>row.getBoundingClientRect().left,"checkbox on right");
     check(content.querySelector("select").offsetHeight<=28,"compact dropdown");

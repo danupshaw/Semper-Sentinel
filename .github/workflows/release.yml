@@ -37,7 +37,7 @@ jobs:
         run: |
           for size in 390,700 768,900 1280,800; do
             google-chrome --headless --no-sandbox --disable-gpu --allow-file-access-from-files --window-size="$size" --dump-dom "file://$PWD/tests/panel-layout.html" > "$RUNNER_TEMP/panel.html"
-            grep -q '<html data-result="passed">' "$RUNNER_TEMP/panel.html"
+            grep -q '<html data-result="passed">' "$RUNNER_TEMP/panel.html" || { grep -o 'data-error="[^"]*"' "$RUNNER_TEMP/panel.html"; exit 1; }
           done
       - name: Verify metadata and publish version if missing
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish == true)

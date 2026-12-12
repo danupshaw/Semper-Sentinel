@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+Version 1.4.1 refines camera viewer and Appearance spacing, adds first-zone grouping, organizes Overview filters and controls, and simplifies Camera Manager visibility actions, counts and favorites.
+
 ## 1.4.0
 
 Version 1.4.0 adds Still scene and Possibly frozen snapshot indicators, labels the viewer button “Open larger feed”, and improves wrapping for long camera names and zone selections.
