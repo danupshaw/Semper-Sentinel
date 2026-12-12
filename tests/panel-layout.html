@@ -5,6 +5,8 @@
 <div id="host"></div>
 <script src="../custom_components/semper_sentinel/frontend/semper-sentinel.js"></script>
 <script>
+window.addEventListener("error",e=>{document.body.dataset.error=e.message;});
+window.addEventListener("unhandledrejection",e=>{document.body.dataset.error=String(e.reason);});
 const panel=document.createElement("semper-sentinel-panel");
 host.append(panel);
 const states={};
