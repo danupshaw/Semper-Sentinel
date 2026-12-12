@@ -5,7 +5,7 @@ const m=JSON.parse(fs.readFileSync('hacs.json','utf8'));
 assert.equal(m.name,'Semper Sentinel');
 const manifest=JSON.parse(fs.readFileSync('custom_components/semper_sentinel/manifest.json','utf8'));
 assert.equal(manifest.config_flow,true);
-assert.equal(manifest.version,'1.4.0');
+assert.equal(manifest.version,'1.4.1');
 const registry=new Map();
 const window={};
 class HTMLElement extends EventTarget{attachShadow(){this.shadowRoot=new EventTarget();}}
@@ -180,3 +180,18 @@ sample.error='HTTP 500';
 assert.equal(observe(760000,fixed,'camera.other'),'');
 assert.equal(sample.observation.count,1);
 console.log('Still scenes, repeated and advancing timestamps, movement, source changes, gaps and recovery passed');
+
+const zonesCard=new Card();
+zonesCard._hass={states:{'camera.a':{attributes:{}},'camera.b':{attributes:{}}}};
+zonesCard.labels={'camera.a':{zones:'Inside, Basement'},'camera.b':{zones:'Basement, Inside'}};
+zonesCard._cameras();zonesCard.p.group='zone';
+assert.deepEqual(JSON.parse(JSON.stringify(zonesCard._groups(['camera.a','camera.b']))),[['Inside',['camera.a']],['Basement',['camera.b']]]);
+zonesCard._save=()=>{};zonesCard._render=()=>{};
+zonesCard.searchQuery='camera.a';
+zonesCard.shadowRoot.querySelectorAll=()=>[{dataset:{bulkProfile:'phone'},value:'hide'},{dataset:{bulkProfile:'tablet'},value:'default'}];
+zonesCard.p.profiles={phone:{},tablet:{'camera.a':true,'camera.b':false},desktop:{}};
+zonesCard._applyVisibility();
+assert.equal(zonesCard.p.profiles.phone['camera.a'],false);
+assert.equal(zonesCard.p.profiles.phone['camera.b'],undefined);
+assert.equal(zonesCard.p.profiles.tablet['camera.a'],undefined);
+assert.equal(zonesCard.p.profiles.tablet['camera.b'],false);
